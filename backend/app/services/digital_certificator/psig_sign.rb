@@ -45,7 +45,7 @@ module DigitalCertificator
     def sign_with_psig(sign_info)
       @output_path = generate_output_path
       resp = DigitalCertificate::Psig.sign(@input_path, @output_path, sign_info, pdf_password: @cert_info[:password])
-      raise ServiceError.new(:digit_sign_failed, error_msg: resp.to_s) if command_failed?(resp, failed_regex: /stderr/)
+      raise ServiceError.new(:digit_sign_failed, error_msg: resp.to_s) if resp.failed?
     end
 
     def generate_output_path

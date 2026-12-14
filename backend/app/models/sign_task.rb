@@ -81,10 +81,8 @@ class SignTask < ApplicationRecord
         when 'sign_and_send'
           stages = DummyStage.setup_from_request(task.sign_type, task.id, task_info[:stages])
           attachment_upload_infos = stages.map { |stage| [stage.actor_display_name, stage.attachment_upload_infos] }.to_h
-          if Settings.default.ca.ca_enable
-            setting_info[:need_ca] = true
-            TaskSetting.setup_from_request(task.owner_id, task.id, setting_info)
-          end
+          setting_info[:need_ca] = true if Settings.default.ca.ca_enable
+          TaskSetting.setup_from_request(task.owner_id, task.id, setting_info)
         end
 
         info = task.display(task.owner_id)

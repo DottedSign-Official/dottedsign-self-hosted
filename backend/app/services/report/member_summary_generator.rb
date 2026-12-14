@@ -119,7 +119,7 @@ module Report
 
     def compress_csvs
       zip_file = "#{@working_dir}/report.zip"
-      Zip::File.open(zip_file, Zip::File::CREATE) do |zipfile|
+      Zip::File.open(zip_file, create: true) do |zipfile|
         @csvs.each do |csv_name|
           zipfile.add(csv_name, "#{@working_dir}/#{csv_name}")
         end

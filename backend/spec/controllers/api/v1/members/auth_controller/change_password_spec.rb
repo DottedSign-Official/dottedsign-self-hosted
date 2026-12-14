@@ -28,6 +28,18 @@ RSpec.describe Api::V1::Members::AuthController, type: :request do
       expect(@member.password).to eq('change-password')
     end
 
+    it 'should revoke the member other access tokens but keep the current one', rpdoc_skip: true do
+      app = mock_client
+      current_token = mock_access_token(app: app, member: @member)
+      other_token = mock_access_token(app: app, member: @member)
+      @headers['Authorization'] = "Bearer #{current_token.token}"
+      put @path, params: @params.to_json, headers: @headers
+
+      expect(response).to have_http_status(200)
+      expect(current_token.reload.revoked?).to be false
+      expect(other_token.reload.revoked?).to be true
+    end
+
     it 'should return 400_001 if not found old_passwrod params', rpdoc_example_key: 400_001, rpdoc_example_name: '400_001(need_more_information)' do
       @params[:old_password] = ''
       put @path, params: @params.to_json, headers: @headers

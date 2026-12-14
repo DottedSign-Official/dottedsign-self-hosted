@@ -5,6 +5,7 @@ const bodyParser = require("body-parser");
 const path = require("path");
 const getCSRFMiddleware = require("./helpers/csrf/server");
 const shortenLink = require("./apis/shortenLink");
+const revokeToken = require("./apis/revokeToken");
 
 const isDev = process.env.NODE_ENV === "dev";
 const app = next({ dev: isDev });
@@ -118,9 +119,16 @@ const options = {
       });
   });
 
+  server.post("/logout", csrfProtect, (req, res) => {
+    revokeToken(req.cookies.refresh_token);
+    res.clearCookie("access_token");
+    res.clearCookie("refresh_token");
+    res.status(200).send({});
+  });
+
   server.get("/shorten_link/:data", csrfProtect, async (req, res) => {
     try {
-      const path = await shortenLink(req.params, res, isDev);
+      const path = await shortenLink(req.params);
       res.redirect(path);
     } catch (error) {
       console.warn(error);

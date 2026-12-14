@@ -126,10 +126,7 @@ const publicForm = (state = initialState, action) =>
         break;
 
       case RESET_PUBLIC_FORM:
-        Object.keys(initialState).map(
-          (key) => (draft[key] = initialState[key]),
-        );
-        break;
+        return initialState;
 
       case UPDATE_PUBLIC_FORM_CONDITION:
         draft.tabActive = action.payload.category;

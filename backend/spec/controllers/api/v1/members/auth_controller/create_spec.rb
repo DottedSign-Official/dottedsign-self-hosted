@@ -39,12 +39,23 @@ RSpec.describe Api::V1::Members::AuthController, type: :request do
       expect{post @path, params: @params.to_json, headers: @headers}.to change{Member.count}.by(1)
     end
 
-    it 'should return 400201 if invalid domain', rpdoc_example_key: 400201, rpdoc_example_name: 'create member failed (invalid_domain)' do
-      @params[:email] = 'test@test.com'
+    it 'should register with email domain lacking MX record', rpdoc_skip: true do
+      @params[:email] = 'user@no-mx.internal'
       post @path, params: @params.to_json, headers: @headers
-      expect(response).to have_http_status(400)
-      expect(json['error_code']).to eq(400201)
-      expect(json['error_key']).to eq('invalid_domain')
+      expect(response).to have_http_status(200)
+      expect(Member.last.email).to eq(@params[:email])
+    end
+
+    it 'should keep a quick signer unconfirmed until email verification', rpdoc_skip: true do
+      mock_http_send
+      Member.setup_member(@params[:email])
+      mail_job = double('MailCenterDelay', raise_if_server_failed: true)
+      expect(MailCenter).to receive(:delay).and_return(mail_job)
+      post @path, params: @params.to_json, headers: @headers
+      expect(response).to have_http_status(200)
+      member = Member.find_by(email: @params[:email])
+      expect(member.is_registered).to be true
+      expect(member.confirmed_at).to be_nil
     end
 
     it 'should return 400220 if email format is not valid', rpdoc_example_key: 400220, rpdoc_example_name: 'create member failed (invalid_format)' do

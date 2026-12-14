@@ -4,7 +4,7 @@ class KmpdfTool::ReadableFileGenerator
 
     attr_reader :task, :working_dir
 
-    IMPORT_CMD_TEMPLATE = "#{Settings.pdf_tool_path} xfdf -c %{cache_dir} -fp #{Settings.pdf_font.path} -fn #{Settings.pdf_font.name} import form_to_annot %{imported_file} %{xfdf_file}".freeze
+    IMPORT_CMD_TEMPLATE = "xfdf -c %{cache_dir} -fp #{Settings.pdf_font.path} -fn #{Settings.pdf_font.name} import form_to_annot %{imported_file} %{xfdf_file}".freeze
 
     def initialize(task, working_dir: nil)
       @task = task
@@ -63,8 +63,8 @@ class KmpdfTool::ReadableFileGenerator
 
     def import_xfdf(xfdf_file)
       import_cmd = IMPORT_CMD_TEMPLATE % { cache_dir: working_dir, imported_file: @pre_signed_file, xfdf_file: xfdf_file }
-      import_res = execute_system_cmd(import_cmd)
-      raise ServiceError.new(:command_execute_failed, error_msg: "run '#{import_cmd}' failed: #{import_res}") if command_failed?(import_res)
+      import_res = execute_system_cmd(:kmpdf, import_cmd)
+      raise ServiceError.new(:command_execute_failed, error_msg: "run '#{import_cmd}' failed: #{import_res}") if import_res.failed?
     end
   end
 end

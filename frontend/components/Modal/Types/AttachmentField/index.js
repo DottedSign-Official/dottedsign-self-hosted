@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import uuid from "uuid/v1";
+import { v1 as uuid } from "uuid";
 import { useTranslation } from "next-i18next";
 import { useSelector, useDispatch } from "react-redux";
 import { setAttachments as setAttachmentsAction } from "../../../../redux/actions/create";

@@ -34,7 +34,7 @@ class Factories::Template::FromTask < ServiceCaller
   end
 
   def create_template_setting
-    @template.create_template_setting(@source_task.task_setting.slice(:forget_remind, :receiver_lang))
+    @template.create_template_setting(@source_task.task_setting.slice(:forget_remind, :receiver_lang, :metadata))
   end
 
   def create_dummy_stages

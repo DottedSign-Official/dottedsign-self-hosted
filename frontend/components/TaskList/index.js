@@ -17,7 +17,6 @@ import {
   Content,
   TaskWrapper,
 } from "./styled";
-import propTypes from "./propTypes";
 
 const TaskList = ({
   isVerified,
@@ -86,7 +85,5 @@ const TaskList = ({
     </Wrapper>
   );
 };
-
-TaskList.propTypes = propTypes;
 
 export default WindowWidth(TaskList);

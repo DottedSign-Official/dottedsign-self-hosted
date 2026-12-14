@@ -129,6 +129,7 @@ const template = (state = initialState, action) =>
         break;
 
       case GET_TEMPLATE_SHARE_INFO_SUC:
+        draft.isLoading = false;
         draft.templateShareInfo = action.payload;
         break;
       case DEL_TEMPLATE_SHARE_INFO:

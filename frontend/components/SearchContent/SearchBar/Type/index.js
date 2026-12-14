@@ -1,20 +1,23 @@
 import React from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { setConditions as setConditionsAction } from "../../../../redux/actions/search";
-import tabObjs from "./data";
+import { useLicenseHook } from "../../../../helpers/license";
+import { LICENSE_TYPE } from "../../../../constants/licenseTypes";
 import Select from "../../../../containers/Select";
+import tabObjs from "./data";
 import { Wrapper } from "./styled";
 
 const SearchTabs = ({ type }) => {
   const { currentTab } = useSelector((state) => state.search);
   const dispatch = useDispatch();
   const setConditions = (data) => dispatch(setConditionsAction(data));
+  const isEnvelope = useLicenseHook(LICENSE_TYPE.ENVELOPE);
 
   const onTabChange = (tab) => {
     setConditions({ currentTab: tab.key });
   };
 
-  const tabs = tabObjs[type];
+  const tabs = tabObjs[type].filter((obj) => !obj.licenseType || isEnvelope);
 
   return (
     <Wrapper>

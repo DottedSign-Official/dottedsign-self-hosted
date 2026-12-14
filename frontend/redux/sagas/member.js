@@ -16,7 +16,7 @@ export function* getContacts() {
         payload: { contacts: resp.data },
       });
     }
-  } catch (err) {
+  } catch {
     yield put({ type: memberActions.GET_CONTACTS_FAL });
   }
 }
@@ -35,7 +35,7 @@ export function* delContact({ payload }) {
       yield put({ type: memberActions.DEL_CONTACT_SUC });
       yield put({ type: memberActions.GET_CONTACTS });
     }
-  } catch (err) {
+  } catch {
     yield put({ type: memberActions.DEL_CONTACT_FAL });
     yield put({
       type: commonActions.OPEN_TOAST,

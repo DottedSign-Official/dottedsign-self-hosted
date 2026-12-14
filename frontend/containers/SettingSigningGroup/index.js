@@ -1,5 +1,5 @@
 import React, { useEffect, useCallback } from "react";
-import uuid from "uuid/v1";
+import { v1 as uuid } from "uuid";
 import { useSelector, useDispatch } from "react-redux";
 import { openModal as openModalAction } from "../../redux/actions/common";
 import {

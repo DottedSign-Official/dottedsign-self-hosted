@@ -207,7 +207,11 @@ RSpec.describe Api::V1::PublicFormsController, type: :request do
       expect(json['data']['form_info']['completed_message']).to eq(@params[:completed_message])
       expect(json['data']['form_info']['reference_upload_links'].length).to eq(@params[:reference_setting].length)
       expect(json['data']['form_info']['completed_reference_upload_links'].length).to eq(@params[:completed_reference_setting].length)
+      expect(@member.contacts.pluck(:email, :name)).to include(*@params[:cc_info].map { |info| info.values_at(:email, :name) })
+      expect(@member.contacts.where(email: '')).not_to exist
     end
+
+    include_examples 'cc_contact_examples', :post
 
     it 'should return 400_914 if invalid form info', rpdoc_example_key: 400_914, rpdoc_example_name: 'create public form failed (invalid form info)' do
       @params[:signer_infos].pop

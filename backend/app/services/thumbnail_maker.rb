@@ -2,7 +2,8 @@ class ThumbnailMaker < ServiceCaller
   include CommandExecute
   THUMB_MAX_WIDTH  = 175
   THUMB_MAX_HEIGHT = 175
-  CONVERT_CMD = "#{Settings.pdf_tool_path} convert -o %{output_filename} %{input_file} %{output_path}".freeze
+  CONVERT_CMD = "convert -o %{output_filename} %{input_file} %{output_path}".freeze
+  FIRST_PAGE_CMD = "merge -o %{output_file} %{input_file} pages=1".freeze
 
   attr_reader :working_dir, :service_file
 
@@ -43,21 +44,29 @@ class ThumbnailMaker < ServiceCaller
 
   def make_thumbnail(file_path)
     output_filename = 'thumbnail'
-    run_convert!(file_path, output_filename)
+    run_convert!(first_page_pdf(file_path), output_filename)
     first_png = first_thumbnail_png(output_filename)
     raise ServiceError.new(:thumbnail_failed) if first_png.blank?
     first_png
   end
 
+  # kmpdf merge reports failure without "error", which CommandResult reads as success
+  def first_page_pdf(file_path)
+    first_page_path = File.join(@working_dir, 'first_page.pdf')
+    execute_system_cmd(:kmpdf, FIRST_PAGE_CMD % { output_file: first_page_path, input_file: file_path })
+    File.exist?(first_page_path) ? first_page_path : file_path
+  end
+
   def compress_png!(path)
-    image = MiniMagick::Image.open(path)
-    image.resize "#{THUMB_MAX_WIDTH}x#{THUMB_MAX_HEIGHT}>"
-    image.strip
-    image.colors 256
-    image.define "png:compression-level=9"
-    image.define "png:compression-filter=5"
-    image.define "png:compression-strategy=1"
-    image.write(path)
+    MiniMagick::Tool::Mogrify.new do |mogrify|
+      mogrify.resize "#{THUMB_MAX_WIDTH}x#{THUMB_MAX_HEIGHT}>"
+      mogrify.strip
+      mogrify.colors 256
+      mogrify.define "png:compression-level=9"
+      mogrify.define "png:compression-filter=5"
+      mogrify.define "png:compression-strategy=1"
+      mogrify << path
+    end
     path
   end
 
@@ -67,9 +76,9 @@ class ThumbnailMaker < ServiceCaller
       input_file: input_path,
       output_path: @working_dir
     }
-    convert_result = execute_system_cmd(convert_cmd)
+    convert_result = execute_system_cmd(:kmpdf, convert_cmd)
 
-    raise ServiceError.new(:thumbnail_failed) if command_failed?(convert_result)
+    raise ServiceError.new(:thumbnail_failed) if convert_result.failed?
   end
 
   def decrypt_pdf(input_path, password)

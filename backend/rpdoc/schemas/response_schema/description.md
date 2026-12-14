@@ -177,6 +177,7 @@ SignTask Object extends [SignTask Basic Object](#signtask-basic-object), with [T
 | completed_reference_setting | [TaskSetting ReferenceSetting Object](#tasksetting-referencesetting-object) | `O` | TaskSetting ReferenceSetting Request Object. |
 | completed_reference_links | `Array` of [TaskSetting Reference Link Object](#tasksetting-reference-link-object)| `O` | The reference of completed sign task | 
 | viewable_attachments | `Array` of [TaskSetting Reference Link Object](#tasksetting-reference-link-object)| `O` | The reference of invite sign task | 
+| metadata | `String` | `O` | Opaque integration data (same value as stored in DB). In task-completed callbacks. |
 
 # TaskSetting CcInfo Object
 

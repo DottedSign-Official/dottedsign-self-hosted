@@ -30,6 +30,8 @@ class Factories::Template::Duplicate < ServiceCaller
   def duplicate_template
     @template = @source_template.deep_dup
     @template.file_name = @template_name if @template_name.present?
+    # code must identify a single active template (create_from_template looks templates up by template_code)
+    @template.code = nil
     @template.usage = @usage
     @template.has_order = true if @usage == :public_form
     @template.save!

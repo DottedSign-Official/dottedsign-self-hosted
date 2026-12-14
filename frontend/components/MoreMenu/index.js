@@ -45,7 +45,7 @@ const Menu = ({
   const { t } = useTranslation("common");
 
   const licenseReady = useLicenseReady();
-  const licenseRequired = changeSigner?.isVisible || declineToSign?.isVisible;
+  const licenseRequired = declineToSign?.isVisible;
 
   if (licenseRequired && !licenseReady) {
     return (
@@ -105,13 +105,11 @@ const Menu = ({
         </LicenseWrapper>
       )}
       {changeSigner?.isVisible && (
-        <LicenseWrapper type={LICENSE_TYPE.CHANGE_SIGNER}>
-          <Item
-            icon="changeSigner"
-            text={t("task_more_change_signer")}
-            onClickEvent={onChangeSigner}
-          />
-        </LicenseWrapper>
+        <Item
+          icon="changeSigner"
+          text={t("task_more_change_signer")}
+          onClickEvent={onChangeSigner}
+        />
       )}
       {changeOwner?.isVisible && (
         <Item

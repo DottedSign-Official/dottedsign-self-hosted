@@ -27,6 +27,37 @@ namespace :transfer do
     puts "[#{Time.zone.now}] Done. Normalized: #{normalized_count}, Removed duplicates: #{removed_count}"
   end
 
+  # Stored icon urls embed a download code; codes minted before the purpose claim are rejected on download
+  desc 'Regenerate stored member and group icon urls with current download codes'
+  task regenerate_icon_urls: :environment do
+    puts "[#{Time.zone.now}] Start regenerating icon urls"
+
+    default_icon_url = Profile.default_icon_url
+    avatar_count = 0
+    default_count = 0
+    group_count = 0
+
+    Profile.where.not(icon_url: nil).includes(member: :avatar).find_each do |profile|
+      next if profile.icon_url.blank?
+      avatar = profile.member&.avatar
+      if avatar.present?
+        profile.update_column(:icon_url, "%{server_host}#{avatar.download_path(will_expired: false)}")
+        avatar_count += 1
+      else
+        profile.update_column(:icon_url, default_icon_url)
+        default_count += 1
+      end
+    end
+
+    Group.where.not(icon_url: nil).includes(:icon).find_each do |group|
+      next if group.icon_url.blank? || group.icon.nil?
+      group.update_column(:icon_url, "%{server_host}#{group.icon.download_path(will_expired: false)}")
+      group_count += 1
+    end
+
+    puts "[#{Time.zone.now}] Done. Member avatars: #{avatar_count}, Default avatars: #{default_count}, Group icons: #{group_count}"
+  end
+
   desc 'move signature raw from db to active_storage'
   task :signature => :environment do
     class_list = ['Signature', 'GuestSignature'].freeze

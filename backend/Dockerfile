@@ -1,7 +1,7 @@
 # syntax = docker/dockerfile:1
 
 # Make sure RUBY_VERSION matches the Ruby version in .ruby-version and Gemfile
-ARG RUBY_VERSION=3.2.2
+ARG RUBY_VERSION=3.3.14
 ARG BASE_IMAGE_VARIANT=slim
 FROM ruby:$RUBY_VERSION-$BASE_IMAGE_VARIANT AS base
 
@@ -17,14 +17,32 @@ ENV BUNDLE_PATH="/usr/local/bundle"
 WORKDIR /jackrabbit
 
 # Install dependencies:
-ARG JAVA_VERSION=17
-RUN apt-get update \
-        && apt-get install -qq -y build-essential cron libpq5 nodejs vim \
-        shared-mime-info wkhtmltopdf ttf-wqy-zenhei imagemagick libmagickwand-dev ffmpeg qpdf \
-        openjdk-${JAVA_VERSION}-jdk --fix-missing --no-install-recommends
-
 # Change pdf policy in imagemagick policy file
-COPY config/image_magick/policy.xml /etc/ImageMagick-6/
+ARG JAVA_VERSION=21
+RUN set -eux; \
+    apt-get update; \
+    apt-get install -y --no-install-recommends --fix-missing\
+        build-essential \
+        cron \
+        libpq5 libpq-dev \
+        nodejs \
+        vim \
+        shared-mime-info \
+        fonts-wqy-zenhei \
+        imagemagick libmagickwand-dev \
+        ffmpeg \
+        qpdf \
+        openjdk-${JAVA_VERSION}-jdk-headless \
+    ;
+
+# The base image decides the ImageMagick major (bookworm: 6, trixie: 7), so install the
+# policy into every config dir that exists and fail the build if it is not the one loaded.
+COPY config/image_magick/policy.xml /tmp/imagemagick-policy.xml
+RUN set -eux; \
+    for dir in /etc/ImageMagick-*; do cp /tmp/imagemagick-policy.xml "$dir/policy.xml"; done; \
+    rm /tmp/imagemagick-policy.xml; \
+    identify -list policy | grep -q 'pattern: MSL'; \
+    identify -list policy | grep -q 'pattern: gs'
 
 ENV JAVA_HOME=/usr/lib/jvm/java-${JAVA_VERSION}-openjdk-${TARGETARCH}
 ENV PATH=$JAVA_HOME/bin:$PATH

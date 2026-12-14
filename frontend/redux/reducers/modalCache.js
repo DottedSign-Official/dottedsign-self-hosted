@@ -97,7 +97,7 @@ const modalCache = (state = initialState, action) =>
   produce(state, (draft) => {
     switch (action.type) {
       case SET_SIGNING_GROUP_PARAMS:
-        Object.keys(action.payload).map((key) => {
+        Object.keys(action.payload).forEach((key) => {
           draft[key] = action.payload[key];
         });
         break;
@@ -113,7 +113,7 @@ const modalCache = (state = initialState, action) =>
         break;
 
       case SET_SIGNER_SETTINGS_PARAMS:
-        Object.keys(action.payload).map((key) => {
+        Object.keys(action.payload).forEach((key) => {
           draft[key] = action.payload[key];
         });
         break;
@@ -125,7 +125,7 @@ const modalCache = (state = initialState, action) =>
         draft.signerSettingsFunc = null;
         break;
       case SET_SIGNING_GROUP_IMPORT_PARAMS:
-        Object.keys(action.payload).map((key) => {
+        Object.keys(action.payload).forEach((key) => {
           draft[key] = action.payload[key];
         });
         break;
@@ -136,7 +136,7 @@ const modalCache = (state = initialState, action) =>
         draft.signingGroupImportPage = null;
         break;
       case SET_AUTO_TASKS_PARAMS:
-        Object.keys(action.payload).map((key) => {
+        Object.keys(action.payload).forEach((key) => {
           draft[key] = action.payload[key];
         });
         break;
@@ -145,7 +145,7 @@ const modalCache = (state = initialState, action) =>
         draft.autoTasksFocusItem = null;
         break;
       case SET_SELECTION_TEMPLATES_PARAMS:
-        Object.keys(action.payload).map((key) => {
+        Object.keys(action.payload).forEach((key) => {
           draft[key] = action.payload[key];
         });
         break;
@@ -156,7 +156,7 @@ const modalCache = (state = initialState, action) =>
         draft.onTemplatesCancel = null;
         break;
       case SET_SELECTION_WATERMARKS_PARAMS:
-        Object.keys(action.payload).map((key) => {
+        Object.keys(action.payload).forEach((key) => {
           draft[key] = action.payload[key];
         });
         break;
@@ -212,7 +212,7 @@ const modalCache = (state = initialState, action) =>
         break;
 
       case SET_MID_VERIFY_FORM_DATA:
-        Object.keys(action.payload).map((key) => {
+        Object.keys(action.payload).forEach((key) => {
           draft[key] = action.payload[key];
         });
         break;

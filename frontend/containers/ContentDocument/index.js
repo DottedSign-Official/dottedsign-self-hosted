@@ -4,6 +4,7 @@ import { useSelector, useDispatch } from "react-redux";
 import { openModal as openModalAction } from "../../redux/actions/common";
 import {
   setFiles as setFilesAction,
+  setInfo as setInfoAction,
   setTmpFiles as setTmpFilesAction,
   setThumbnail as setThumbnailAction,
 } from "../../redux/actions/create";
@@ -29,6 +30,7 @@ const ContentDocumentContainer = ({ isTemplate, isTemplateOnly }) => {
   const dispatch = useDispatch();
   const openModal = (data) => dispatch(openModalAction(data));
   const setFiles = (fls) => dispatch(setFilesAction(fls));
+  const setInfo = (data) => dispatch(setInfoAction(data));
   const setTmpFiles = (fls) => dispatch(setTmpFilesAction(fls));
   const setThumbnail = (data) => dispatch(setThumbnailAction(data));
   const openToast = (data) => dispatch(openToastAction(data));
@@ -69,6 +71,7 @@ const ContentDocumentContainer = ({ isTemplate, isTemplateOnly }) => {
     });
 
     setFiles([newFileWithOriginalName]);
+    setInfo({ isReplaceTemplate: true });
     setThumbnail(null);
   };
 

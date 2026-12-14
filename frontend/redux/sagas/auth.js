@@ -143,7 +143,7 @@ function* getProfile() {
   try {
     const res = yield call(authApi.getProfile);
     yield put({ type: authActions.GET_PROFILE_SUC, payload: res.data });
-  } catch (error) {
+  } catch {
     yield put({ type: authActions.GET_PROFILE_FAL });
   }
 }
@@ -157,7 +157,7 @@ function* putProfile({ profile }) {
     });
     yield put({ type: authActions.PUT_PROFILE_SUC });
     yield put({ type: authActions.GET_PROFILE });
-  } catch (error) {
+  } catch {
     yield put({
       type: commonActions.OPEN_TOAST,
       payload: toastStatus.profileUpdateFal,
@@ -212,7 +212,7 @@ function* putPreference({ data }) {
         payload: toastStatus.preferenceUpdateSuc,
       });
     }
-  } catch (error) {
+  } catch {
     yield put({ type: authActions.PUT_PREFERENCE_FAL });
     yield put({
       type: commonActions.OPEN_TOAST,
@@ -236,7 +236,7 @@ function* resendRequest() {
         payload: toastStatus.sendRequestFal,
       });
     }
-  } catch (error) {
+  } catch {
     yield put({
       type: commonActions.OPEN_TOAST,
       payload: toastStatus.sendRequestFal,

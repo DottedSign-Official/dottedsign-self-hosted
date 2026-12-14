@@ -270,6 +270,14 @@ const data = {
     text: "post_otp_resend_fal",
     isWarning: true,
   },
+  [toast.invalidOtp]: {
+    text: "invalid_otp",
+    isWarning: true,
+  },
+  [toast.kioskOtpFailed]: {
+    text: "kiosk_otp_failed",
+    isWarning: true,
+  },
 
   [toast.postSignAndSendSuc]: {
     text: "post_sign_and_send_suc",

@@ -13,6 +13,7 @@ import {
 
 const BtnTask = ({
   isFrontDesk,
+  isEnvelope,
   isCollapse,
   onBtnToggle,
   onBtnBlur,
@@ -51,18 +52,20 @@ const BtnTask = ({
             </Text>
           </WrapperItem>
 
-          <WrapperItem
-            id={"Task-AddTask-GetEnvelope"}
-            onClick={onPrepareEnvelopeDoc}
-          >
-            <ItemIcon>
-              <Icon type="envelopeSign" size="100%" />
-            </ItemIcon>
-            <Text>
-              <b>{t("menu_envelope_sign_title")}</b>
-              <p>{t("menu_envelope_sign_desc")}</p>
-            </Text>
-          </WrapperItem>
+          {isEnvelope && (
+            <WrapperItem
+              id={"Task-AddTask-GetEnvelope"}
+              onClick={onPrepareEnvelopeDoc}
+            >
+              <ItemIcon>
+                <Icon type="envelopeSign" size="100%" />
+              </ItemIcon>
+              <Text>
+                <b>{t("menu_envelope_sign_title")}</b>
+                <p>{t("menu_envelope_sign_desc")}</p>
+              </Text>
+            </WrapperItem>
+          )}
 
           {isFrontDesk && (
             <WrapperItem onClick={onFrontDesk}>

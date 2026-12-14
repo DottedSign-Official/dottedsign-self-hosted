@@ -2,7 +2,7 @@ module KmpdfTool
   class PdfFileMerge < ServiceCaller
     include CommandExecute
 
-    MERGE_CMD = "#{Settings.pdf_tool_path} merge -o %{output_path} %{merge_files}".freeze
+    MERGE_CMD = "merge -o %{output_path} %{merge_files}".freeze
 
     def initialize(output_path, files=[])
       @output_path = output_path
@@ -26,8 +26,8 @@ module KmpdfTool
         merge_files: @files.join(" ")
       }
       apply_cmd = MERGE_CMD % args
-      apply_result = execute_system_cmd(apply_cmd)
-      raise ServiceError.new(:command_execute_failed, error_msg: "run '#{apply_cmd}' failed: #{apply_result}") if command_failed?(apply_result)
+      apply_result = execute_system_cmd(:kmpdf, apply_cmd)
+      raise ServiceError.new(:command_execute_failed, error_msg: "run '#{apply_cmd}' failed: #{apply_result}") if apply_result.failed?
     end
   end
 end

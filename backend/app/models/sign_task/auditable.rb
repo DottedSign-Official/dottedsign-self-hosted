@@ -48,7 +48,10 @@ class SignTask
     end
 
     def audit_trails_pdf_download_info
-      AuditTrailGenerateWorker.new.perform(id) if audit_trail_file.nil?
+      if audit_trail_file.nil?
+        AuditTrailGenerateWorker.new.perform(id)
+        reset_audit_trail_file
+      end
       audit_trail_file.download
     end
 

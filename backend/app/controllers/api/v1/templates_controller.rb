@@ -45,6 +45,8 @@ class Api::V1::TemplatesController < Api::ApplicationController
     return error_response(:file_not_ready) if template_file.nil?
     task = SignTask.find_by_id(params[:sign_task_id])
     return error_response(:task_not_found) if task.nil?
+    return error_response(:task_not_owned) unless task.owner_id == current_member.id
+    return error_response(:task_is_not_draft) unless task.draft?
     template_file.copy_to(task, 'original')
     task.add_sign_event(:task_from_template, current_member.id, client_info: { client: 'signature_center' })
     success_response(:ok)

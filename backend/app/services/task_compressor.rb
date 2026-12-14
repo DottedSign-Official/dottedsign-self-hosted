@@ -26,7 +26,7 @@ class TaskCompressor < ServiceCaller
   def compress_files
     @zip_file = "#{@working_dir}/compress.zip"
     Zip.unicode_names = true
-    Zip::File.open(@zip_file, Zip::File::CREATE) do |zipfile|
+    Zip::File.open(@zip_file, create: true) do |zipfile|
       download_files do |file_name, file_path|
         zipfile.add(file_name, file_path)
       end

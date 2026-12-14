@@ -17,7 +17,7 @@ export function* getLabels({ payload } = {}) {
     } else {
       yield put({ type: labelActions.GET_LABELS_SUC, payload: resp.data });
     }
-  } catch (err) {
+  } catch {
     yield put({ type: labelActions.GET_LABELS_FAL });
   }
 }
@@ -65,7 +65,7 @@ export function* createLabel({ payload }) {
     }
 
     yield put({ type: commonActions.CLOSE_MODAL });
-  } catch (err) {
+  } catch {
     yield put({ type: commonActions.CLOSE_MODAL });
     yield put({ type: labelActions.CREATE_LABEL_FAL });
   }
@@ -116,7 +116,7 @@ export function* putLabel({ payload }) {
       });
     }
     yield put({ type: commonActions.CLOSE_MODAL });
-  } catch (err) {
+  } catch {
     yield put({ type: commonActions.CLOSE_MODAL });
     yield put({ type: labelActions.PUT_LABEL_FAL });
   }
@@ -143,7 +143,7 @@ export function* delLabel({ payload }) {
       });
     }
     yield put({ type: commonActions.CLOSE_MODAL });
-  } catch (err) {
+  } catch {
     yield put({ type: commonActions.CLOSE_MODAL });
     yield put({ type: labelActions.DEL_LABEL_FAL });
   }
@@ -244,7 +244,7 @@ function* manageLabel({ payload }) {
     yield put({ type: commonActions.CLOSE_MODAL });
 
     yield put({ type: labelActions.MANAGE_LABEL_SUC });
-  } catch (err) {
+  } catch {
     yield put({ type: labelActions.MANAGE_LABEL_FAL });
   }
 }

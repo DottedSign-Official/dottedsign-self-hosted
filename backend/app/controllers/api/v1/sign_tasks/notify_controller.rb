@@ -1,9 +1,10 @@
 class Api::V1::SignTasks::NotifyController < Api::ApplicationController
   before_action :security_checked
   before_action :setup_task
+  before_action -> { check_accessibility('download_task') }, only: [:email_me]
   before_action :check_email, only: [:email_signer]
   before_action :setup_signer_stage, only: [:email_signer]
-  before_action :check_ownership, only: [:email_signer]
+  before_action :check_ownership, only: [:email_signer, :remind_now]
 
   def email_me
     backup_file = @task.completed? ? @task.completed_file : @task.original_file

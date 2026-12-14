@@ -102,10 +102,7 @@ const MobileSignPanel = ({ isMobile }) => {
   }, [remoteGuestSignature, broadcastMobileSignSuccess]);
 
   const onSignSave = (data) => {
-    console.log("JJ onSignSave publicFormUuid:", publicFormUuid, form_token);
     if (code || JSON.parse(isFrontDesk) || publicFormUuid || form_token) {
-      console.log("JJ onSignSave 有執行:");
-
       const payload = {
         raw: {
           raw: data.raw,

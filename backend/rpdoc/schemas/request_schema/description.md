@@ -76,6 +76,7 @@ Template Request Object extends [Template Basic Request Object](#template-basic-
 | reference_setting           | [TaskSetting ReferenceSetting Request Object](#tasksetting-referencesetting-request-object) |  `X`  | TaskSetting ReferenceSetting Request Object.                                                                                                           |
 | completed_reference_setting | [TaskSetting ReferenceSetting Request Object](#tasksetting-referencesetting-request-object) |  `X`  | TaskSetting ReferenceSetting Request Object.                                                                                                           |
 | need_ca                     |                                       `Boolean`                                       |  `X`  | You can setting completed file with CA if you have the CA authority                                                                                    |
+| metadata                    |                                        `String`                                        |  `X`  | Opaque integration data stored as a UTF-8 string. Included in task-completed callback when set. |
 
 # TaskSetting CcInfo Request Object
 

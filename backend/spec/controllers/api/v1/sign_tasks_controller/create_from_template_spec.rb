@@ -82,6 +82,35 @@ RSpec.describe Api::V1::SignTasksController, type: :request do
       end
     end
 
+    it 'should bind task field settings to the groups of the task stage instead of the template', rpdoc_skip: true do
+      @params[:template_id] = @template.id
+      template_group_ids = FieldSettingGroup.where(source: @template).pluck(:id)
+      expected_group_object_ids = FieldSetting.where(source: @template).includes(:field_setting_group).to_h do |field_setting|
+        [field_setting.field_object_id, field_setting.field_setting_group&.field_group_object_id]
+      end
+
+      post "#{@path}/create_from_template", params: @params.to_json, headers: @headers
+
+      expect(response).to have_http_status(200)
+      task = SignTask.last
+      task.sign_stages.each do |stage|
+        grouped_fields = stage.field_settings.where.not(field_setting_group_id: nil)
+        expect(grouped_fields).to be_present
+        expect(grouped_fields.pluck(:field_setting_group_id) & template_group_ids).to be_empty
+        grouped_fields.each do |field_setting|
+          expect(field_setting.field_setting_group.source).to eq(task)
+          expect(field_setting.field_setting_group.stage).to eq(stage)
+          expect(field_setting.field_setting_group.field_group_object_id).to eq(expected_group_object_ids[field_setting.field_object_id])
+        end
+      end
+
+      # re-saving a template rebuilds its dummy stages and destroys their groups; in-flight tasks must not be affected
+      @template.dummy_stages.destroy_all
+      FieldSetting.where(source: task).where.not(field_setting_group_id: nil).each do |field_setting|
+        expect(field_setting.field_setting_group).to be_present
+      end
+    end
+
     it 'should return 200 and get task info', rpdoc_example_key: 200_2, rpdoc_example_name: 'create task from template_code success' do
       @params[:template_code] = @template.code
 

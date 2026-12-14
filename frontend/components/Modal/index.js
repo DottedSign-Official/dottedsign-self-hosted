@@ -14,6 +14,7 @@ import CreateConfirmSS from "./Types/CreateConfirmSS";
 import CreateConfirmTemplate from "./Types/CreateConfirmTemplate";
 import CreateConfirmFrontDesk from "./Types/CreateConfirmFrontDesk";
 import PublicFormSignerInfo from "./Types/PublicFormSignerInfo";
+import PublicFormCsv from "./Types/PublicFormCsv";
 import CreateLeaveConfirm from "./Types/CreateLeaveConfirm";
 import DeclineToSign from "./Types/DeclineToSign";
 import FileInfo from "./Types/FileInfo";
@@ -114,6 +115,9 @@ const getChild = (modalType) => {
 
     case MODAL_TYPE.publicFormSignerInfo:
       return PublicFormSignerInfo;
+
+    case MODAL_TYPE.publicFormCsv:
+      return PublicFormCsv;
 
     case MODAL_TYPE.changeNameConfirm:
       return ChangeNameConfirm;
@@ -368,6 +372,10 @@ const Modal = ({ isMobile, modalType, onModalClose, onModalSubmit, data }) => {
   const ToRender = getChild(modalType);
 
   scrollLock({ targetId: "modal-body-scrollable" });
+
+  if (!ToRender) {
+    return null;
+  }
 
   return (
     <Portal>

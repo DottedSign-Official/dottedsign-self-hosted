@@ -30,7 +30,7 @@ const Message = ({
       let uids = [];
       let cands = [];
 
-      filteredAssignes.map((ass) => {
+      filteredAssignes.forEach((ass) => {
         if (ass.role) {
           cands.push({
             ...ass,

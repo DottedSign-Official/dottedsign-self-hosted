@@ -1,5 +1,5 @@
 import React, { useRef, useEffect } from "react";
-import uuid from "uuid/v1";
+import { v1 as uuid } from "uuid";
 import { useDispatch } from "react-redux";
 import { openToast as openToastAction } from "../../redux/actions/common";
 import toastType from "../../constants/toast";
@@ -102,7 +102,7 @@ const DropzoneContainer = ({
           if (!value) {
             return (warnType = toastType.filePasswordProtected);
           }
-        } catch (err) {
+        } catch {
           removePromise(wrappedProm);
           return (warnType = toastType.commonError);
         }
@@ -126,7 +126,7 @@ const DropzoneContainer = ({
           if (value) {
             obj = value;
           }
-        } catch (err) {
+        } catch {
           removePromise(wrappedProm);
         }
       } else {

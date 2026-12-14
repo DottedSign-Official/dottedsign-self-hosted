@@ -56,6 +56,23 @@ RSpec.describe Api::V1::SignTasks::KioskController, type: :request do
       expect{post @path, params: @params.to_json, headers: @headers}.to change{SignTask.count}.by(1)
     end
 
+    it 'should bind task field settings to the groups of the task stage instead of the template', rpdoc_skip: true do
+      template_group_ids = FieldSettingGroup.where(source: @template).pluck(:id)
+
+      post @path, params: @params.to_json, headers: @headers
+
+      expect(response).to have_http_status(200)
+      task = SignTask.last
+      grouped_fields = FieldSetting.where(source: task).where.not(field_setting_group_id: nil)
+      expect(grouped_fields).to be_present
+      expect(grouped_fields.pluck(:field_setting_group_id) & template_group_ids).to be_empty
+      grouped_fields.each do |field_setting|
+        expect(field_setting.field_setting_group.source).to eq(task)
+        expect(field_setting.field_setting_group.stage).to eq(field_setting.stage)
+        expect(field_setting.field_setting_group.field_group_type).to eq(field_setting.field_type)
+      end
+    end
+
     it 'should return 403044 if template not accessible', rpdoc_example_key: 403044, rpdoc_example_name: 'create kiosk task failed (template not accessible)' do
       member = FactoryBot.create(:member_a)
       @template.update(owner_id: member.id)

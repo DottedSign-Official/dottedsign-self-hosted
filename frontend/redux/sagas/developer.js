@@ -149,7 +149,7 @@ function* updateGroup({ payload }) {
     yield put({ type: commonActions.CLOSE_MODAL });
     const { currentPage } = yield select((state) => state.developer);
     yield call(getAllGroups, { payload: { page: currentPage } });
-  } catch (e) {
+  } catch {
     yield put({
       type: commonActions.OPEN_TOAST,
       payload: toastStatus.commonError,
@@ -174,7 +174,7 @@ function* createGroup({ payload }) {
     yield put({ type: commonActions.CLOSE_MODAL });
     const { currentPage } = yield select((state) => state.developer);
     yield call(getAllGroups, { payload: { page: currentPage } });
-  } catch (e) {
+  } catch {
     yield put({
       type: commonActions.OPEN_TOAST,
       payload: toastStatus.commonError,
@@ -239,7 +239,7 @@ function* removeMemberFromGroup({ payload }) {
     yield put({ type: commonActions.CLOSE_MODAL });
     const { currentPage } = yield select((state) => state.developer);
     yield call(getAllGroups, { payload: { page: currentPage } });
-  } catch (e) {
+  } catch {
     yield put({
       type: commonActions.OPEN_TOAST,
       payload: toastStatus.commonError,

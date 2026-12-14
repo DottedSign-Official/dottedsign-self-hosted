@@ -11,11 +11,10 @@ class FileTaskCreator < ServiceCaller
     ActiveRecord::Base.transaction do
       create_task
       generate_original_file
-      make_thumbnail
       generate_full_file
-      generate_original_thumbnail
       export_xfdf_from_full_file
     end
+    generate_original_thumbnail
   end
 
   private
@@ -32,17 +31,6 @@ class FileTaskCreator < ServiceCaller
                                                skip_callback: true,
                                                force_upload: true)
     raise ServiceError.new(:file_not_ready) unless attach_success
-  end
-
-  def make_thumbnail
-    maker = ThumbnailMaker.call(@task.original_file.id)
-    raise maker.error if maker.failed?
-
-    @task.original_file.force_upload_thumbnail(io: File.open(maker.result),
-                                               content_type: 'image/jpeg',
-                                               filename: 'file.jpg')
-  ensure
-    FileUtils.rm_rf(maker.working_dir) if maker&.working_dir.present?
   end
 
   def generate_full_file

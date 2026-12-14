@@ -4,8 +4,7 @@ module Document
   class PdfDecryptor
     extend CommandExecute
 
-    DECRYPT_CMD = "qpdf --password=%{password} --decrypt %{input} %{output}".freeze
-    QPDF_FAILED_REGEX = /\Aqpdf:\s/i.freeze
+    DECRYPT_CMD = "--password=%{password} --decrypt %{input} %{output}".freeze
 
     def self.decrypt(input:, output:, password:)
       cmd = DECRYPT_CMD % {
@@ -13,8 +12,8 @@ module Document
         input: Shellwords.escape(input.to_s),
         output: Shellwords.escape(output.to_s)
       }
-      result = execute_system_cmd(cmd)
-      raise ServiceError.new(:command_execute_failed, error_msg: "pdf decrypt failed: #{result}") if command_failed?(result, failed_regex: QPDF_FAILED_REGEX)
+      result = execute_system_cmd(:qpdf, cmd)
+      raise ServiceError.new(:command_execute_failed, error_msg: "pdf decrypt failed: #{result}") if result.failed?
     end
   end
 end

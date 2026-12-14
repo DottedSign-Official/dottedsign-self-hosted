@@ -270,7 +270,7 @@ function* getSigns({ data }) {
       type: signActions.SET_SIGNS,
       payload: { signs: resp.data, category: data.category },
     });
-  } catch (err) {
+  } catch {
     yield put({ type: signActions.GET_SIGNS_FAL });
   }
 }
@@ -364,7 +364,7 @@ function* getPreviewShareSignTask({
     const res = yield call(signApi.getPreviewShareSignTask, {
       code,
       sign_task_id,
-      envelopeId,
+      envelope_id: envelopeId,
     });
 
     // NOTE: errors
@@ -2336,7 +2336,7 @@ function* getSignTask({ data }) {
 
       if (attachments) {
         const newAttachments = [];
-        attachments.map((att) => {
+        attachments.forEach((att) => {
           let attNew = { ...att };
 
           if (att.file_name) {
@@ -2586,8 +2586,7 @@ function* putSignTask({ payload }) {
       }
     } else {
       const pathname = Router.pathname;
-      const isWorking =
-        pathname.indexOf("/task") === -1 && pathname.indexOf("/tasks") !== -1;
+      const isWorking = pathname === "/tasks";
       // NOTE: for tasks page with login
       if (isWorking) {
         const { payload } = yield race({
@@ -2752,7 +2751,7 @@ function* uploadFileSagaPF({ file, info }) {
     }
 
     return true;
-  } catch (error) {
+  } catch {
     yield put({
       type: commonActions.OPEN_TOAST,
       payload: toastStatus.commonFormatError,
@@ -2949,7 +2948,7 @@ function* deleteSignTask({ data }) {
         return;
       }
     }
-  } catch (error) {
+  } catch {
     yield put({ type: signActions.DELETE_SIGN_TASK_FAL });
     yield put({
       type: commonActions.OPEN_TOAST,
@@ -3277,7 +3276,7 @@ function* saveSignGuest({ data }) {
         },
       });
     }
-  } catch (err) {
+  } catch {
     yield put({ type: signActions.SAVE_SIGN_GUEST_FAL });
     yield put({
       type: commonActions.OPEN_TOAST,
@@ -3331,7 +3330,7 @@ function* deleteSign({ payload }) {
 
       yield put({ type: createActions.DELETE_STAGE, id });
     }
-  } catch (error) {
+  } catch {
     yield put({ type: signActions.DELETE_SIGN_FAL });
     yield put({
       type: commonActions.OPEN_TOAST,
@@ -3357,7 +3356,7 @@ function* getEmailOut({ task_id }) {
         payload: toastStatus.getEmailOutSuc,
       });
     }
-  } catch (error) {
+  } catch {
     yield put({ type: signActions.GET_EMAIL_OUT_FAL });
     yield put({
       type: commonActions.OPEN_TOAST,
@@ -3387,7 +3386,7 @@ function* getAuditTrail({ data }) {
       }
       yield put({ type: signActions.GET_AUDIT_TRAIL_FAL });
     }
-  } catch (error) {
+  } catch {
     yield put({ type: signActions.GET_AUDIT_TRAIL_FAL });
   }
 }
@@ -3417,7 +3416,7 @@ function* getTaskFile({ data }) {
       }
       yield put({ type: signActions.GET_TASK_FILE_FAL });
     }
-  } catch (error) {
+  } catch {
     yield put({ type: signActions.GET_TASK_FILE_FAL });
   }
 }
@@ -3434,7 +3433,7 @@ function* getAuditTrailHistory({ data }) {
         payload: res.data,
       });
     }
-  } catch (error) {
+  } catch {
     yield put({ type: signActions.GET_AUDIT_TRAIL_HISTORY_FAL });
   }
 }
@@ -3518,7 +3517,7 @@ function* updateAppliedSigns({ data }) {
     }
 
     yield put({ type: signActions.UPDATE_APPLIED_SIGNS_SUC, payload: signArr });
-  } catch (error) {
+  } catch {
     yield put({ type: signActions.UPDATE_APPLIED_SIGNS_FAL });
   }
 }
@@ -3569,7 +3568,7 @@ function* getTasks({ payload }) {
       type: signActions.GET_TASKS_SUC,
       payload: { ...res.data, taskSummary },
     });
-  } catch (err) {
+  } catch {
     yield put({ type: signActions.GET_TASKS_FAL });
   }
 }
@@ -3619,7 +3618,7 @@ function* getPublicFormTasks({ payload }) {
           tabActive === "my_public_forms" ? "my_public_forms" : category,
       },
     });
-  } catch (err) {
+  } catch {
     yield put({ type: signActions.GET_TASKS_FAL });
   }
 }
@@ -3642,7 +3641,7 @@ function* putFileName({ data }) {
       });
       yield put({ type: commonActions.CLOSE_MODAL });
     }
-  } catch (err) {
+  } catch {
     yield put({ type: signActions.PUT_FILE_NAME_FAL });
     yield put({
       type: commonActions.OPEN_TOAST,
@@ -3668,7 +3667,7 @@ function* postSetup({ data }) {
         payload: toastStatus.postSetupSuc,
       });
     }
-  } catch (err) {
+  } catch {
     yield put({ type: signActions.POST_SETUP_FAL });
     yield put({
       type: commonActions.OPEN_TOAST,
@@ -3717,7 +3716,7 @@ function* postOtpResend({ data }) {
         payload: toastStatus.otpResendSuc,
       });
     }
-  } catch (err) {
+  } catch {
     yield put({
       type: commonActions.OPEN_TOAST,
       payload: toastStatus.otpResendFal,
@@ -3783,7 +3782,7 @@ function* postFastSigningConsent({ data }) {
         });
       }
     }
-  } catch (err) {
+  } catch {
     yield put({ type: signActions.POST_FAST_SIGNING_CONSENT_FAL });
     yield put({
       type: commonActions.OPEN_TOAST,
@@ -3828,7 +3827,7 @@ function* postInviteSignResend({ data }) {
         payload: toastStatus.postInviteSignResendSuc,
       });
     }
-  } catch (err) {
+  } catch {
     yield put({ type: signActions.POST_INVITE_SIGN_RESEND_FAL });
     yield put({
       type: commonActions.OPEN_TOAST,
@@ -3861,7 +3860,7 @@ function* postNotifySender({ data }) {
         payload: toastStatus.postNotifySenderFal,
       });
     }
-  } catch (err) {
+  } catch {
     yield put({ type: signActions.POST_NOTIFY_SENDER_FAL });
     yield put({
       type: commonActions.OPEN_TOAST,
@@ -3896,7 +3895,7 @@ function* postChangeOwner({ data }) {
         payload: toastStatus.postChangeOwnerFal,
       });
     }
-  } catch (err) {
+  } catch {
     yield put({ type: signActions.POST_CHANGE_OWNER_FAL });
     yield put({
       type: commonActions.OPEN_TOAST,
@@ -4375,7 +4374,7 @@ function* postKioskVerify({ data }) {
 
       // NOTE: handle myTurn default value
       if (isMyTurn) {
-        stageBlocks.map((field) => {
+        stageBlocks.forEach((field) => {
           let obj;
           let type = field.type;
 
@@ -4606,8 +4605,6 @@ function* putKioskSign({ data }) {
         return;
       }
 
-      yield put({ type: signActions.PUT_KIOSK_SIGN_FAL });
-
       let coverType;
       switch (resp.error_code) {
         case 400048:
@@ -4617,7 +4614,7 @@ function* putKioskSign({ data }) {
         case 406031:
         case 403034:
           // NOTE: invalid stage
-          coverType = EMBEDDED_STATUS.kioskInvalidStage;
+          coverType = EMBEDDED_STATUS.kioskStageVerifyFailed;
           break;
         case 400904:
           // NOTE: timeout
@@ -4689,7 +4686,7 @@ function* downloadAttachment({ data }) {
     } else {
       yield put({ type: signActions.DOWNLOAD_ATTACHMENT_SUC });
     }
-  } catch (error) {
+  } catch {
     yield put({ type: signActions.DOWNLOAD_ATTACHMENT_FAL });
   }
 }
@@ -4802,7 +4799,7 @@ function* postSaveAsTemplate({ payload }) {
       });
       yield put({ type: commonActions.CLOSE_MODAL });
     }
-  } catch (err) {
+  } catch {
     yield put({ type: signActions.POST_SAVE_AS_TEMPLATE_FAL });
     yield put({
       type: commonActions.OPEN_TOAST,
@@ -5184,14 +5181,14 @@ function* putPublicFormSign({ isAttaUploaded }) {
       };
 
       const objKey = ["style", "zone"];
-      objKey.map((key) => {
+      objKey.forEach((key) => {
         if (typeof sign.obj[key] !== "undefined") {
           stageTemp[key] = sign.obj[key];
         }
       });
 
       const optionKey = ["date_format", "font_size", "alignment"];
-      optionKey.map((key) => {
+      optionKey.forEach((key) => {
         if (typeof sign.options[key] !== "undefined") {
           stageTemp[key] = sign.options[key];
         }
@@ -5545,7 +5542,7 @@ function* readPublicForm({ data }) {
           };
         });
 
-        stageBlocks.map((blk) => {
+        stageBlocks.forEach((blk) => {
           const main = {
             stageid: task.stage_id,
             blockid: blk.field_object_id,

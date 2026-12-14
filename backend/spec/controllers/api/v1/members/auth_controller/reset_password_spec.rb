@@ -36,6 +36,14 @@ RSpec.describe Api::V1::Members::AuthController, type: :request do
       expect(response).to have_http_status(200)
     end
 
+    it 'should revoke all access tokens of the member', rpdoc_skip: true do
+      token = mock_access_token(app: mock_client, member: @member)
+      put @path, params: @params.to_json, headers: @headers
+
+      expect(response).to have_http_status(200)
+      expect(token.reload.revoked?).to be true
+    end
+
     it 'should return 401_203 if member is not found', rpdoc_example_key: 401_203, rpdoc_example_name: '401_203(reset token invalid)' do
       @params[:reset_password_token] = 'invalid-token'
       put @path, params: @params.to_json, headers: @headers

@@ -116,7 +116,7 @@ class Envelope
     private
 
     def preview_share_link_code(envelope_id, will_expired: true)
-      link_info = { envelope_id: envelope_id }
+      link_info = { envelope_id: envelope_id, purpose: 'preview_share_link' }
       link_info[:expired_at] = Time.zone.now.to_i + ServiceFile::PREVIEW_EXPIRED_IN if will_expired
       JWT.encode(link_info, Secrets.jwt.secret, Secrets.jwt.encode_algorithm)
     end

@@ -2,6 +2,49 @@ require 'rails_helper'
 require 'tmpdir'
 
 RSpec.describe ThumbnailMaker, type: :service do
+  describe '#make_thumbnail' do
+    let(:maker) { described_class.new(1) }
+    let(:kmpdf_calls) { [] }
+
+    around do |example|
+      Dir.mktmpdir(nil, Rails.root.join('tmp')) do |dir|
+        maker.instance_variable_set(:@working_dir, Pathname(dir).relative_path_from(Rails.root).to_s)
+        example.run
+      end
+    end
+
+    def stub_kmpdf(merge_succeeds:)
+      allow(maker).to receive(:execute_system_cmd) do |_program, arg_string|
+        kmpdf_calls << arg_string
+        command, _flag, output, _input, last = Shellwords.split(arg_string)
+        FileUtils.touch(output) if command == 'merge' && merge_succeeds
+        FileUtils.touch(File.join(last, "#{output}.png")) if command == 'convert'
+        CommandExecute::CommandResult.new(:kmpdf, 'Done', '', 0)
+      end
+    end
+
+    it 'converts only the first page' do
+      stub_kmpdf(merge_succeeds: true)
+      first_page = File.join(maker.working_dir, 'first_page.pdf')
+
+      thumbnail = maker.send(:make_thumbnail, 'source.pdf')
+
+      expect(kmpdf_calls).to eq([
+        "merge -o #{first_page} source.pdf pages=1",
+        "convert -o thumbnail #{first_page} #{maker.working_dir}"
+      ])
+      expect(File.exist?(thumbnail)).to eq(true)
+    end
+
+    it 'converts the whole file when the first page cannot be extracted' do
+      stub_kmpdf(merge_succeeds: false)
+
+      maker.send(:make_thumbnail, 'source.pdf')
+
+      expect(kmpdf_calls.last).to eq("convert -o thumbnail source.pdf #{maker.working_dir}")
+    end
+  end
+
   describe '#make_thumbnail_with_fallback' do
     let(:maker) { described_class.new(1) }
     let(:source_path) { '/tmp/source.pdf' }

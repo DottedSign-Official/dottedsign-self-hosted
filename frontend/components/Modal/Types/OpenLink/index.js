@@ -2,6 +2,7 @@ import React from "react";
 import { useTranslation } from "next-i18next";
 import Button from "../../../Button";
 import Icon from "../../../Icon";
+import openExternalLink from "../../../../helpers/openExternalLink";
 import { DividerBtn } from "../../../../global/styled";
 import {
   Wrapper,
@@ -28,7 +29,7 @@ const OpenLink = ({ onModalClose, data }) => {
       return null;
     }
 
-    window.open(link, "_blank");
+    openExternalLink(link);
   };
 
   return (

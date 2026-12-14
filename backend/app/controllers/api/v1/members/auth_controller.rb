@@ -1,7 +1,7 @@
 class Api::V1::Members::AuthController < Api::ApplicationController
   skip_before_action :setup_current_member, except: [:send_confirm, :change_password]
   before_action :setup_application, only: [:register, :login]
-  before_action -> { check_email(check_options: [:domain, :registration]) }, only: [:register]
+  before_action -> { check_email(check_options: [:registration]) }, only: [:register]
   before_action :check_password_confirmation, only: [:reset_password, :change_password]
   before_action :check_email, only: [:login, :forget_password]
 
@@ -50,6 +50,7 @@ class Api::V1::Members::AuthController < Api::ApplicationController
   def reset_password
     member = Member.registered.reset_password_by_token(reset_params)
     if member.errors.blank?
+      member.revoke_access_tokens
       success_response(:ok)
     elsif member.errors.messages[:reset_password_token].present?
       error_response(:token_invalid)
@@ -65,6 +66,7 @@ class Api::V1::Members::AuthController < Api::ApplicationController
     return error_response(:password_same_as_last_modification) if current_member.valid_password?(change_params[:password])
 
     if current_member.reset_password(change_params[:password], change_params[:password_confirmation])
+      current_member.revoke_access_tokens(except_token: access_token)
       success_response(:ok)
     else
       error_response(:unknown, error_message: member.errors.full_messages)

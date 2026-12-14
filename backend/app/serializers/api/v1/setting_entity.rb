@@ -9,6 +9,7 @@ class Api::V1::SettingEntity < BaseEntity
   expose :expires_in_days
   expose :need_otp_verify
   expose :cc_info
+  expose :metadata
   expose :reference_setting
   expose :completed_reference_setting
   expose :is_encrypted

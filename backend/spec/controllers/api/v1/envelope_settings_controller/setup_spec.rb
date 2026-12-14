@@ -55,6 +55,28 @@ RSpec.describe Api::V1::EnvelopeSettingsController, type: :request do
       expect(json['error_key']).to eq('envelope_not_found')
     end
 
+    it 'should return 403065 if envelope is not owned', rpdoc_example_key: 403065, rpdoc_example_name: 'setup envelope setting failed (envelope not owned)' do
+      envelope = FactoryBot.create(:waiting_for_me_envelope, owner: FactoryBot.create(:member_a))
+      @params[:envelope_id] = envelope.id
+      @params[:message] = 'changed by another member'
+      post @path, params: @params.to_json, headers: @headers
+      expect(response).to have_http_status(403)
+      expect(json['error_code']).to eq(403065)
+      expect(json['error_key']).to eq('envelope_not_owned')
+      expect(envelope.setting.reload.message).not_to eq(@params[:message])
+    end
+
+    %w[completed deleted expired declined].each do |status|
+      it "should return 403002 if envelope is #{status}", rpdoc_skip: true do
+        @envelope.update_columns(status: @envelope.class.statuses[status])
+        @params[:message] = 'changed after envelope closed'
+        post @path, params: @params.to_json, headers: @headers
+        expect(response).to have_http_status(403)
+        expect(json['error_code']).to eq(403002)
+        expect(@envelope.envelope_setting.reload.message).not_to eq(@params[:message])
+      end
+    end
+
     it 'should return 400003 if invalid member', rpdoc_example_key: 400003, rpdoc_example_name: 'setup envelope setting failed (invalid member)', skip_auth: true do
       @headers['Authorization'] = 'Bearer invalid-token'
       post @path, params: @params.to_json, headers: @headers

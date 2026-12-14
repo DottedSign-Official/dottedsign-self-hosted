@@ -11,7 +11,7 @@ export function* getLicense() {
     } else {
       yield put({ type: licenseAction.GET_LICENSE_SUC, payload: resp.data });
     }
-  } catch (err) {
+  } catch {
     yield put({ type: licenseAction.GET_LICENSE_FAL });
   }
 }

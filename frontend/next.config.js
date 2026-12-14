@@ -5,6 +5,9 @@ const { defaultLocale, locales } = i18nConfig.i18n;
 
 const nextConfig = {
   i18n: { defaultLocale, locales },
+  images: {
+    maximumDiskCacheSize: 256 * 1024 * 1024,
+  },
   webpack: (config) => {
     // NOTE: Unshift polyfills in main entrypoint.
     const originalEntry = config.entry;

@@ -1,5 +1,4 @@
 import React from "react";
-import PropTypes from "prop-types";
 import Lottie from "react-lottie-player";
 
 const Animation = ({ width, height, animationData, isOnce, isStopped }) => {
@@ -14,12 +13,6 @@ const Animation = ({ width, height, animationData, isOnce, isStopped }) => {
       }}
     />
   );
-};
-
-Animation.propTypes = {
-  isOnce: PropTypes.bool,
-  autoplay: PropTypes.bool,
-  isStopped: PropTypes.bool,
 };
 
 Animation.defaultProps = {

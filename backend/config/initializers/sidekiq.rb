@@ -14,6 +14,10 @@ Rails.application.reloader.to_prepare do
       config.super_fetch!
       config.reliable_scheduler!
     end
+
+    worker_logger = Sidekiq::Logger.new(Rails.root.join('log', 'sidekiq.log'), level: Rails.logger.level)
+    config.logger = worker_logger
+    Rails.logger = worker_logger
   end
 
   Sidekiq.configure_client do |config|

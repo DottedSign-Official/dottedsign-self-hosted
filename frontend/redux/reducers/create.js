@@ -300,6 +300,7 @@ const create = (state = initialState, action) =>
 
       case GET_TEMPLATE_SUC:
         draft.isLoading = false;
+        draft.isReplaceTemplate = false;
         draft.isTemplate = action.payload.isTemplateEdit;
         draft.isTemplateEdit = action.payload.isTemplateEdit;
         draft.templateId = action.payload.templateId;
@@ -391,7 +392,7 @@ const create = (state = initialState, action) =>
 
       case GET_PUBLIC_FORM_SUC:
         draft.isLoading = false;
-        Object.keys(action.payload).map((key) => {
+        Object.keys(action.payload).forEach((key) => {
           draft[key] = action.payload[key];
         });
         break;

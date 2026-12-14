@@ -1,5 +1,4 @@
 import React from "react";
-import PropTypes from "prop-types";
 import Icon from "../Icon";
 import {
   FloatMenu,
@@ -33,15 +32,6 @@ ForwardComponent.defaultProps = {
   onClose: () => null,
   onDropdownBlur: () => null,
   children: [],
-};
-
-ForwardComponent.propTypes = {
-  isOpen: PropTypes.bool,
-  isWithInMenu: PropTypes.bool,
-  onOpen: PropTypes.func,
-  onClose: PropTypes.func,
-  onDropdownBlur: PropTypes.func,
-  children: PropTypes.node,
 };
 
 export { FloatMenuItem };

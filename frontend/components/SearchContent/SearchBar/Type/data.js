@@ -1,3 +1,5 @@
+import { LICENSE_TYPE } from "../../../../constants/licenseTypes";
+
 const data = {
   tasks: [
     {
@@ -14,6 +16,7 @@ const data = {
       id: "Search-Envelope",
       key: "envelope",
       text: "search_tab_envelope",
+      licenseType: LICENSE_TYPE.ENVELOPE,
     },
   ],
   developer: [

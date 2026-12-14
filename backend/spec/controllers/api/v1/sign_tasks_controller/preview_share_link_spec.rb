@@ -29,6 +29,18 @@ RSpec.describe Api::V1::SignTasksController, type: :request do
       expect(json['data']).to have_key('share_link')
     end
 
+    it 'should expire share link code by default' do
+      get "#{@path}?#{URI.encode_www_form(@params)}", headers: @headers
+      code = Rack::Utils.parse_query(URI(json['data']['share_link']).query)['code']
+      expect(JWT.decode(code, nil, false).first).to have_key('expired_at')
+    end
+
+    it 'should not expire share link code if will_expired is false' do
+      get "#{@path}?#{URI.encode_www_form(@params.merge(will_expired: false))}", headers: @headers
+      code = Rack::Utils.parse_query(URI(json['data']['share_link']).query)['code']
+      expect(JWT.decode(code, nil, false).first).not_to have_key('expired_at')
+    end
+
     it 'should return 403033 if member not own the task', rpdoc_example_key: 400003, rpdoc_example_name: 'get task share link failed (member not task owner)' do
       member = mock_member(:member_a)
       get "#{@path}?#{URI.encode_www_form(@params)}", headers: @headers

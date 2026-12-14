@@ -4,9 +4,9 @@ import {
   LOGIN,
   LOGIN_SUC,
   LOGIN_FAL,
-  REGSITER,
-  REGSITER_SUC,
-  REGSITER_FAL,
+  REGISTER,
+  REGISTER_SUC,
+  REGISTER_FAL,
   FORGET_PWD,
   FORGET_PWD_SUC,
   FORGET_PWD_FAL,
@@ -26,13 +26,13 @@ const common = (state = initialState, action) =>
   produce(state, (draft) => {
     switch (action.type) {
       case LOGIN:
-      case REGSITER:
+      case REGISTER:
       case FORGET_PWD:
       case RESET_PWD:
         draft.isLoading = true;
         break;
       case LOGIN_FAL:
-      case REGSITER_FAL:
+      case REGISTER_FAL:
       case FORGET_PWD_FAL:
       case RESET_PWD_FAL:
         draft.isLoading = false;
@@ -45,7 +45,7 @@ const common = (state = initialState, action) =>
         draft.mode = LOGIN_STATE.FORGET_MAIL_SEND_SUC;
         draft.isLoading = false;
         break;
-      case REGSITER_SUC:
+      case REGISTER_SUC:
         draft.mode = LOGIN_STATE.SIGNUP_SUC;
         draft.isLoading = false;
         break;

@@ -36,7 +36,7 @@ class SignatureCompressWorker < GeneralWorker
   def compress_signature_files
     @zip_file = "#{@working_dir}/compress.zip"
     Zip.unicode_names = true
-    Zip::File.open(@zip_file, Zip::File::CREATE) do |zipfile|
+    Zip::File.open(@zip_file, create: true) do |zipfile|
       @signature_file_map.each do |file_name, file_path|
         zipfile.add(file_name, file_path)
       end

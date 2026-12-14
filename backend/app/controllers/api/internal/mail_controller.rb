@@ -52,7 +52,8 @@ class Api::Internal::MailController < Api::ApplicationController
     rescue Net::SMTPAuthenticationError => smtp_err
       send_failed[recipient.email] = { status: 401, message: "smtp auth error: #{smtp_err.message}" }
     rescue Exception => e
-      send_failed[recipient.email] = { status: 500, message: "smtp error: #{e.message} (#{e.backtrace.first})" }
+      log_exception(e)
+      send_failed[recipient.email] = { status: 500, message: "smtp error: #{e.message}" }
     end
     return error_response(406, 'some mail send failed', send_failed) if send_failed.present?
     success_response('start sending mail')

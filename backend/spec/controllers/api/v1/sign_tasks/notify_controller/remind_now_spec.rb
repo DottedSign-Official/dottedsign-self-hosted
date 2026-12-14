@@ -38,6 +38,16 @@ RSpec.describe Api::V1::SignTasks::NotifyController, type: :request do
       expect(json['error_code']).to eq(400035)
     end
 
+    it 'should return 403033 if task not owned', rpdoc_example_key: 403033, rpdoc_example_name: 'send remind mail failed (task not owned)' do
+      task = FactoryBot.create(:waiting_for_me1, owner: FactoryBot.create(:member_a))
+      @params[:sign_task_id] = task.id
+      post @path, params: @params.to_json, headers: @headers
+      expect(response).to have_http_status(403)
+      expect(json['error_code']).to eq(403033)
+      expect(json['error_key']).to eq('task_not_owned')
+      expect(Notification::SignRemindWorker).not_to have_received(:perform_async)
+    end
+
     it 'should return 400003 if invalid member', rpdoc_example_key: 400003, rpdoc_example_name: 'send remind mail failed (invalid member)', skip_auth: true do
       @headers['Authorization'] = 'Bearer invalid-token'
       post @path, params: @params.to_json, headers: @headers

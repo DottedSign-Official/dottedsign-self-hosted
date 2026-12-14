@@ -111,7 +111,7 @@ const useFaceDetection = () => {
           } else {
             setError("camera_face_align");
           }
-        } catch (err) {
+        } catch {
           setIsFaceDetected(false);
           setError("camera_face_align");
         }
@@ -141,7 +141,7 @@ const useFaceDetection = () => {
       );
 
       return watermarkedCanvas;
-    } catch (error) {
+    } catch {
       return canvas;
     }
   }, [isFaceDetected]);

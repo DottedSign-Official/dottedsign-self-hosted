@@ -4,10 +4,14 @@ class ServiceFile
 
     class_methods do
 
-      def retrieve_from_code(upload_code)
-        jwt_code = Base64.urlsafe_decode64(upload_code)
-        upload_info, _ = JWT.decode(jwt_code, Secrets.jwt.secret, true, { algorithm: Secrets.jwt.encode_algorithm })
-        ServiceFile.find_by_id(upload_info['service_file_id'])
+      # purpose: :upload only accepts codes minted by #upload_code, :download only by #download_code;
+      # codes without a purpose claim are rejected so the two can never be swapped.
+      def retrieve_from_code(code, purpose: :download)
+        jwt_code = Base64.urlsafe_decode64(code)
+        code_info, _ = JWT.decode(jwt_code, Secrets.jwt.secret, true, { algorithm: Secrets.jwt.encode_algorithm })
+        return if code_info['expired_at'].present? && code_info['expired_at'] < Time.now.to_i
+        return unless code_info['purpose'] == purpose.to_s
+        ServiceFile.find_by_id(code_info['service_file_id'])
       rescue
       end
 
@@ -44,7 +48,7 @@ class ServiceFile
     end
 
     def upload_code
-      upload_info = {service_file_id: id, expired_at: 2.days.after.to_i}
+      upload_info = {service_file_id: id, exp: 2.days.after.to_i, purpose: 'upload'}
       jwt_code = JWT.encode(upload_info, Secrets.jwt.secret, Secrets.jwt.encode_algorithm)
       Base64.urlsafe_encode64(jwt_code) # because url treat '.' as format
     end

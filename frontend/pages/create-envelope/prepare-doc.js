@@ -8,6 +8,8 @@ import Toast from "../../containers/Toast";
 import CoverDownloadApp from "../../containers/CoverDownloadApp";
 import EnvelopeDocSettings from "../../components/EnvelopeDocSettings";
 import { PageWrapper } from "../../global/styled";
+import { checkLicense } from "../../containers/License";
+import { LICENSE_TYPE } from "../../constants/licenseTypes";
 
 const DocumentSettings = () => {
   const dispatch = useDispatch();
@@ -42,4 +44,4 @@ export const getServerSideProps = async ({ locale }) => ({
   },
 });
 
-export default DocumentSettings;
+export default checkLicense(DocumentSettings, LICENSE_TYPE.ENVELOPE);

@@ -4,6 +4,7 @@ class Api::V1::SignTasks::InfoController < Api::ApplicationController
 
   skip_before_action :setup_current_member, only: [:read_from_preview_share_link]
   before_action :security_checked, except: [:read, :read_from_preview_share_link]
+  before_action :preview_share_link_security_checked, only: [:read_from_preview_share_link]
   before_action :check_code_params_match!, only: [:read, :download]
   before_action :check_stage_done!, only: [:read]
   before_action :setup_task, except: [:summary]
@@ -11,7 +12,6 @@ class Api::V1::SignTasks::InfoController < Api::ApplicationController
   before_action :check_available, except: [:summary]
   before_action :check_acceptance!, only: [:read, :download]
   before_action :check_expired!, only: [:read, :read_from_preview_share_link]
-  before_action :preview_share_link_security_checked, only: [:read_from_preview_share_link]
 
   def read
     read_service = @envelope.present? ? Envelopes::Read.call(@envelope.id, current_member, read_params, client_params)
@@ -58,10 +58,17 @@ class Api::V1::SignTasks::InfoController < Api::ApplicationController
     params.permit(verify_info: verify_info_permit_attrs)
   end
 
+  # share link: the code decides the target, must be minted by #preview_share_link and not expired.
+  # anything else (sign_task_id / envelope_id / nothing): super admin with a live token.
   def preview_share_link_security_checked
-    if params[:sign_task_id].present?
-      token = Doorkeeper::AccessToken.find_by_token(access_token)
-      return error_response(:invalid_member) if token.blank?
+    if params[:code].present?
+      return error_response(:invalid_preview_code) unless code_info['purpose'] == 'preview_share_link'
+      return error_response(:code_expire) if code_info['expired_at'].present? && code_info['expired_at'] < Time.now.to_i
+      params[:sign_task_id] = code_info['task_id']
+      params[:envelope_id] = code_info['envelope_id']
+    else
+      token = Doorkeeper::AccessToken.by_token(access_token)
+      return error_response(:invalid_member) if token.blank? || !token.accessible?
       current_member = Member.find_by_id(token.resource_owner_id)
       return error_response(:invalid_member) if current_member.blank?
       return error_response(:need_super_admin) unless current_member.super_admin?

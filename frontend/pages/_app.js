@@ -1,7 +1,6 @@
 import React from "react";
 import App from "next/app";
 import Router from "next/router";
-import withReduxSaga from "next-redux-saga";
 import { END } from "redux-saga";
 import { connect } from "react-redux";
 import { Chart, registerables } from "chart.js";
@@ -126,6 +125,13 @@ class MyApp extends App {
       isReqTokenValid ? getReqTokens(ctx) : await refreshTokens(ctx);
     const cookies = { access_token, refresh_token, refreshPath, expires_in };
 
+    const redirect = (location) => {
+      if (ctx.req.headers["sec-fetch-dest"] === "empty") {
+        return ctx.res.status(401).end();
+      }
+      return ctx.res.redirect(location);
+    };
+
     const redirectToLogin = () => {
       if (access_token) {
         ctx.res.clearCookie("access_token");
@@ -133,7 +139,7 @@ class MyApp extends App {
       if (refresh_token) {
         ctx.res.clearCookie("refresh_token");
       }
-      return ctx.res.redirect("/");
+      return redirect("/");
     };
 
     const resetPassword = () => {
@@ -189,7 +195,7 @@ class MyApp extends App {
       if (ctx.pathname === "/" && resp.data) {
         const language = resp.data.language?.toLowerCase();
         const path = language === "en" ? "" : `${language}` || "";
-        return ctx.res.redirect(`${path}/tasks`);
+        return redirect(`${path}/tasks`);
       }
 
       const isVerified = isExist(resp.data) && resp.data.confirmed;
@@ -204,12 +210,12 @@ class MyApp extends App {
           ctx.pathname === "/template/prepare-doc" ||
           ctx.pathname === "/template/assign-fields")
       ) {
-        return ctx.res.redirect("/tasks");
+        return redirect("/tasks");
       }
 
       // NOTE: already verified, lock verification page
       if (isVerified && ctx.pathname === "/verification") {
-        return ctx.res.redirect("/tasks");
+        return redirect("/tasks");
       }
 
       // NOTE: organization
@@ -243,7 +249,7 @@ class MyApp extends App {
         !resp.data.current_permission.manage_company_logo &&
         ctx.pathname.indexOf("/admin/") > -1
       ) {
-        return ctx.res.redirect("/_error");
+        return redirect("/_error");
       }
 
       // NOTE: features enabled
@@ -267,7 +273,7 @@ class MyApp extends App {
         !resp2.data.developer_console &&
         ctx.pathname.indexOf("/developer/") > -1
       ) {
-        return ctx.res.redirect("/_error");
+        return redirect("/_error");
       }
 
       let userProps = {
@@ -285,7 +291,7 @@ class MyApp extends App {
         pageProps,
         userProps,
       };
-    } catch (e) {
+    } catch {
       return redirectToLogin();
     }
   };
@@ -367,6 +373,4 @@ const mapDispatchToProps = (dispatch) => {
 
 const MainApp = connect(null, mapDispatchToProps)(MyApp);
 
-export default wrapper.withRedux(
-  withReduxSaga({ async: true })(appWithTranslation(MainApp)),
-);
+export default wrapper.withRedux(appWithTranslation(MainApp));

@@ -4,7 +4,6 @@ import Menu from "./Menu";
 import More from "../../containers/More";
 import HintExpire from "../HintExpire";
 import { Wrapper, WrapperTitle, Title, WrapperMenu } from "./styled";
-import propTypes from "./propTypes";
 
 const Navbar = ({
   navbar,
@@ -36,7 +35,5 @@ const Navbar = ({
     </Wrapper>
   );
 };
-
-Navbar.propTypes = propTypes;
 
 export default Navbar;

@@ -212,6 +212,7 @@ export const MODAL_TYPE = {
   createConfirmTemplate: "createConfirmTemplate",
   createConfirmFrontDesk: "createConfirmFrontDesk",
   publicFormSignerInfo: "publicFormSignerInfo",
+  publicFormCsv: "publicFormCsv",
   createLeaveConfirm: "createLeaveConfirm",
   fileDelete: "fileDelete",
   fileInfo: "fileInfo",
@@ -607,4 +608,19 @@ export const SIGNATURE_CATEGORY = {
   SIGNATURE: "signature",
   INITIAL: "initial",
   SIGNATURE_WITH_PHOTO: "signature_with_photo",
+};
+
+export const SOCKET_TIMEOUT_CONFIG = {
+  upload: {
+    perFile: 10000,
+    perMb: 2000,
+    baseTimeout: 15000,
+    maxTimeout: 300000,
+  },
+  merge: {
+    perFile: 15000,
+    perMb: 3000,
+    baseTimeout: 15000,
+    maxTimeout: 600000,
+  },
 };

@@ -54,7 +54,7 @@ RSpec.describe Api::V1::SignTasks::InfoController, type: :request do
       end
 
       it 'should return 400 if read task fail', rpdoc_example_key: 404, rpdoc_example_name: 'task not found' do
-        link_info = { task_id: 999 }
+        link_info = { task_id: 999, purpose: 'preview_share_link' }
         link_info[:expired_at] = Time.zone.now.to_i + ServiceFile::PREVIEW_EXPIRED_IN
         code = JWT.encode(link_info, Secrets.jwt.secret, Secrets.jwt.encode_algorithm)
         @params[:code] = code
@@ -66,8 +66,8 @@ RSpec.describe Api::V1::SignTasks::InfoController, type: :request do
 
       it 'should return 200 if read task success to super admin ', rpdoc_example_key: 200_2, rpdoc_example_name: 'read task success for sign task id' do
         mock_developer
-        double = double("AccessToken", resource_owner_id: @member.id)
-        allow(Doorkeeper::AccessToken).to receive(:find_by_token).and_return(double)
+        double = double("AccessToken", resource_owner_id: @member.id, accessible?: true)
+        allow(Doorkeeper::AccessToken).to receive(:by_token).and_return(double)
         @headers = {
           'User-Agent' => 'RSpec',
           'Authorization' => 'Bearer {{rabbit_token}}',
@@ -80,8 +80,8 @@ RSpec.describe Api::V1::SignTasks::InfoController, type: :request do
       end
 
       it 'should return 400 because need super admin', rpdoc_example_key: 400_2, rpdoc_example_name: 'read task fail for sign task id' do
-        double = double("AccessToken", resource_owner_id: @member.id)
-        allow(Doorkeeper::AccessToken).to receive(:find_by_token).and_return(double)
+        double = double("AccessToken", resource_owner_id: @member.id, accessible?: true)
+        allow(Doorkeeper::AccessToken).to receive(:by_token).and_return(double)
         @headers = {
           'User-Agent' => 'RSpec',
           'Authorization' => 'Bearer {{rabbit_token}}',
@@ -91,6 +91,48 @@ RSpec.describe Api::V1::SignTasks::InfoController, type: :request do
         }
         get(@path, params: @params, headers: @headers)
         expect(response).to have_http_status(400)
+      end
+      it 'should return 403035 if the share link code is expired', rpdoc_example_key: 403035, rpdoc_example_name: 'read task fail (code expired)' do
+        link_info = { task_id: @task.id, purpose: 'preview_share_link', expired_at: 1.hour.ago.to_i }
+        @params[:code] = JWT.encode(link_info, Secrets.jwt.secret, Secrets.jwt.encode_algorithm)
+        get(@path, params: @params, headers: @headers)
+        expect(response).to have_http_status(403)
+        expect(json['error_code']).to eq(403035)
+        expect(json['error_key']).to eq('code_expire')
+      end
+
+      {
+        'legacy share link code' => ->(task) { { task_id: task.id } },
+        'public form token' => ->(task) { { form_id: 1, task_id: task.id, stage_id: task.stages.first.id, expired_at: 2.hours.after.to_i } },
+        'signer preview code' => ->(task) { { file_id: task.original_file.id, email: task.stages.first.email, stage_id: task.stages.first.id, task_id: task.id } }
+      }.each do |name, payload|
+        it "should return 400061 for a #{name}", skip_auth: true, rpdoc_skip: true do
+          code = JWT.encode(payload.call(@task), Secrets.jwt.secret, Secrets.jwt.encode_algorithm)
+          get(@path, params: { code: code }, headers: @headers)
+          expect(response).to have_http_status(400)
+          expect(json['error_key']).to eq('invalid_preview_code')
+        end
+      end
+
+      it 'should return 400003 for sign_task_id without access token', skip_auth: true, rpdoc_skip: true do
+        get(@path, params: { sign_task_id: @task.id }, headers: @headers)
+        expect(response).to have_http_status(400)
+        expect(json['error_code']).to eq(400003)
+        expect(json['error_key']).to eq('invalid_member')
+      end
+
+      it 'should return 400003 for sign_task_id with an expired access token', skip_auth: true, rpdoc_skip: true do
+        double = double("AccessToken", resource_owner_id: @member.id, accessible?: false)
+        allow(Doorkeeper::AccessToken).to receive(:by_token).and_return(double)
+        get(@path, params: { sign_task_id: @task.id }, headers: @headers.merge('Authorization' => 'Bearer expired'))
+        expect(response).to have_http_status(400)
+        expect(json['error_code']).to eq(400003)
+      end
+
+      it 'should return 400003 when neither code nor id is given', skip_auth: true, rpdoc_skip: true do
+        get(@path, params: {}, headers: @headers)
+        expect(response).to have_http_status(400)
+        expect(json['error_code']).to eq(400003)
       end
     end
 
@@ -127,8 +169,8 @@ RSpec.describe Api::V1::SignTasks::InfoController, type: :request do
 
       it 'should return 200 if read envelope success to super admin ', rpdoc_example_key: 200_4, rpdoc_example_name: 'read envelope success for envelope id' do
         mock_developer
-        double = double("AccessToken", resource_owner_id: @member.id)
-        allow(Doorkeeper::AccessToken).to receive(:find_by_token).and_return(double)
+        double = double("AccessToken", resource_owner_id: @member.id, accessible?: true)
+        allow(Doorkeeper::AccessToken).to receive(:by_token).and_return(double)
         @headers = {
           'User-Agent' => 'RSpec',
           'Authorization' => 'Bearer {{rabbit_token}}',
@@ -149,7 +191,7 @@ RSpec.describe Api::V1::SignTasks::InfoController, type: :request do
       end
 
       it 'should return 404048 if read envelope fail', rpdoc_example_key: 404048, rpdoc_example_name: 'envelope not found' do
-        link_info = { envelope_id: 999 }
+        link_info = { envelope_id: 999, purpose: 'preview_share_link' }
         link_info[:expired_at] = Time.zone.now.to_i + ServiceFile::PREVIEW_EXPIRED_IN
         code = JWT.encode(link_info, Secrets.jwt.secret, Secrets.jwt.encode_algorithm)
         @params[:code] = code
@@ -157,6 +199,31 @@ RSpec.describe Api::V1::SignTasks::InfoController, type: :request do
         expect(response).to have_http_status(404)
         expect(json['error_code']).to eq(404048)
         expect(json['error_key']).to eq('envelope_not_found')
+      end
+
+      it 'should return 400003 for envelope_id without access token', skip_auth: true, rpdoc_example_key: 400003, rpdoc_example_name: 'read envelope fail (no token)' do
+        get(@path, params: { envelope_id: @envelope.id }, headers: @headers)
+        expect(response).to have_http_status(400)
+        expect(json['error_code']).to eq(400003)
+        expect(json['error_key']).to eq('invalid_member')
+      end
+
+      it 'should return 4001318 for envelope_id when member is not super admin', rpdoc_example_key: 4001318, rpdoc_example_name: 'read envelope fail (need super admin)' do
+        double = double("AccessToken", resource_owner_id: @member.id, accessible?: true)
+        allow(Doorkeeper::AccessToken).to receive(:by_token).and_return(double)
+        get(@path, params: { envelope_id: @envelope.id }, headers: @headers.merge('Authorization' => 'Bearer {{rabbit_token}}'))
+        expect(response).to have_http_status(400)
+        expect(json['error_code']).to eq(4001318)
+        expect(json['error_key']).to eq('need_super_admin')
+      end
+
+      it 'should ignore envelope_id when a task code is given', skip_auth: true, rpdoc_skip: true do
+        task = FactoryBot.create(:waiting_for_me1)
+        code = CGI.parse(URI.parse(task.preview_share_link(false)).query)['code'].first
+        get(@path, params: { code: code, envelope_id: @envelope.id }, headers: @headers)
+        expect(response).to have_http_status(200)
+        expect(json['data']['file_name']).to eq(task.file_name)
+        expect(json['data']['envelope_name']).to be_nil
       end
     end
   end

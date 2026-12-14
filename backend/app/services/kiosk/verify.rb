@@ -37,7 +37,7 @@ module Kiosk
 
     def check_actor_info
       return unless @actor_info.present? && @actor_info[:email].present?
-      checker = MailCheck.call(@actor_info[:email], check_options: [:domain])
+      checker = MailCheck.call(@actor_info[:email])
       if checker.success?
         @actor_info[:email] = checker.result[:valid_email]
       else

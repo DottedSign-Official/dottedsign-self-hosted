@@ -65,7 +65,7 @@ module DigitalCertificator
     def apply_completed_ca(task, readable_path)
       return readable_path unless SYSTEM_CA_USE
       cert_type = "system_cert"
-      cert_info = { long_id: task.long_id, password: task.setting.completion_password }
+      cert_info = { long_id: task.long_id, password: task.setting&.completion_password }
       log_info = { file_type: 'task', task_id: task.id }
       dc_service = PdfSign.call(readable_path, cert_type:cert_type, cert_info: cert_info, log_info: log_info)
       raise dc_service.error if dc_service.failed?

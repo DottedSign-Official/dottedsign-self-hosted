@@ -1,5 +1,6 @@
 import Cookies from "js-cookie";
 import { getRefreshPath, removeRefreshPath, setRefreshPath } from "./cookies";
+import { withCSRFToken } from "./csrf/client";
 
 export const getRedirectPath = (cleanup) => {
   const encodedValue = getRefreshPath();
@@ -59,9 +60,29 @@ export const onAuth = (data) => {
   window.location = "/";
 };
 
-export const onLogout = () => {
+export const onLogout = async () => {
   if (typeof window === "undefined") {
     return null;
+  }
+
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 5000);
+  try {
+    const resp = await fetch(
+      "/logout",
+      withCSRFToken({
+        method: "POST",
+        headers: new Headers({ Accept: "application/json" }),
+        signal: controller.signal,
+      }),
+    );
+    if (!resp.ok) {
+      console.warn(new Error(`Logout failed with status ${resp.status}`));
+    }
+  } catch (error) {
+    console.warn(error);
+  } finally {
+    clearTimeout(timeoutId);
   }
 
   Cookies.remove("access_token");

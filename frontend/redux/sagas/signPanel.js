@@ -32,7 +32,7 @@ function* shortenLink({ data }) {
     } else {
       yield put({ type: mobilePanelActions.SET_MOBILE_PANEL_URL_FAL });
     }
-  } catch (e) {
+  } catch {
     yield put({ type: mobilePanelActions.SET_MOBILE_PANEL_URL_FAL });
   }
 }

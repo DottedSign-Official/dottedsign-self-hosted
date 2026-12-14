@@ -51,7 +51,7 @@ class Api::V1::CombinationsController < Api::ApplicationController
     # TODO: 檢查與退回相關程式碼待功能完成後再加入
     # with_editor = params[:stages]&.any? { |stage_params| stage_params[:stage_type] == 'edit' }
     params[:stages]&.each do |stage_params|
-      check_email(stage_params[:email], check_options: [:domain]) if stage_params[:email].present?
+      check_email(stage_params[:email]) if stage_params[:email].present?
       # check_verify_method_batch_params(stage_params[:verify], source: 'Combination', with_editor: true) if with_editor
     end
   end

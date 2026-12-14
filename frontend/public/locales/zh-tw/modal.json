@@ -463,6 +463,7 @@
 
 	"require_contact_info": "必填聯絡資訊 (至少擇一)",
 	"modal_public_form_confirm_title": "其他設定",
+	"modal_public_form_csv_search_key": "選擇搜尋關鍵字",
 	"public_form_settings_label": "取消發布設定",
 	"unpublish_manually": "手動取消發布。",
 	"unpublish_at": "達到截止日期時自動取消發布。",

@@ -2,7 +2,7 @@ module SignatureVideo
   class ImageConvertMp4Base64 < ServiceCaller
     include CommandExecute
 
-    COVERT_CMD = "ffmpeg -r 10 -i %{working_path}/%%05d.png -c:v libx264 -vf scale=720:480 -pix_fmt yuv420p %{working_path}/out.mp4".freeze
+    COVERT_CMD = "-r 10 -i %{working_path}/%%05d.png -c:v libx264 -vf scale=720:480 -pix_fmt yuv420p %{working_path}/out.mp4".freeze
 
     def initialize(base64_images)
       @base64_images = base64_images
@@ -18,7 +18,7 @@ module SignatureVideo
 
     def fetch_mp4_base64(working_path)
       cmd_info = { working_path: working_path }
-      execute_system_cmd(COVERT_CMD % cmd_info)
+      execute_system_cmd(:ffmpeg, COVERT_CMD % cmd_info)
       mp4_file = File.open("#{working_path}/out.mp4").read
       mp4_base64 = Base64.strict_encode64(mp4_file)
       FileUtils.rm_rf(working_path)

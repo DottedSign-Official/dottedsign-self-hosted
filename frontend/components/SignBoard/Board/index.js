@@ -60,22 +60,23 @@ const MyCanvas = ({
   }, [windowWidth, isMobile, isLandscape]);
 
   useEffect(() => {
-    const replaceDataURLBackground = (dataURL) => {
-      return new Promise((resolve) => {
-        const recordCanvas = refRecordCanvas.current;
-        const ctx = recordCanvas.getContext("2d");
-        ctx.fillStyle = "white";
-        ctx.fillRect(0, 0, recordCanvas.width, recordCanvas.height);
-
-        const image = new Image();
-        image.src = dataURL;
-        image.onload = () => {
-          ctx.drawImage(image, 0, 0);
-          resolve(refRecordCanvas.current.toDataURL("image/png"));
-        };
-      });
+    const replaceDataURLBackground = () => {
+      const recordCanvas = refRecordCanvas.current;
+      const ctx = recordCanvas.getContext("2d");
+      ctx.fillStyle = "white";
+      ctx.fillRect(0, 0, recordCanvas.width, recordCanvas.height);
+      ctx.drawImage(refCanvas.current.getCanvas(), 0, 0);
+      return recordCanvas.toDataURL("image/png");
     };
     refCanvas.current.replaceDataURLBackground = replaceDataURLBackground;
+
+    const clearRecordCanvas = () => {
+      const recordCanvas = refRecordCanvas.current;
+      recordCanvas
+        .getContext("2d")
+        .clearRect(0, 0, recordCanvas.width, recordCanvas.height);
+    };
+    refCanvas.current.clearRecordCanvas = clearRecordCanvas;
 
     const isSizeValid = () => {
       const MIN_SIGNATURE_SIZE = 10;

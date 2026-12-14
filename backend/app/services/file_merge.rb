@@ -1,7 +1,7 @@
 class FileMerge < ServiceCaller
   include CommandExecute
 
-  CONVERT_CMD = "#{Settings.pdf_tool_path} convert -o %{output_filename} %{input_file} %{output_path}".freeze
+  CONVERT_CMD = "convert -o %{output_filename} %{input_file} %{output_path}".freeze
 
   attr_reader :working_dir
 
@@ -46,8 +46,8 @@ class FileMerge < ServiceCaller
       output_path: @working_dir
     }
     convert_cmd = CONVERT_CMD % convert_info
-    convert_res = execute_system_cmd(convert_cmd)
-    return [] if command_failed?(convert_res)
+    convert_res = execute_system_cmd(:kmpdf, convert_cmd)
+    return [] if convert_res.failed?
     img_prefix = "#{Rails.root}/#{@working_dir}/#{filename}"
     Dir.glob("#{img_prefix}*.png")
     .sort_by{|img| img.sub(img_prefix, '').scan(/\d+/)[0].to_i}

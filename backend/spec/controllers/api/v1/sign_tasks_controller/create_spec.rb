@@ -320,7 +320,11 @@ RSpec.describe Api::V1::SignTasksController, type: :request do
       expect(response).to have_http_status(200)
       task = SignTask.find(json['data']['task_id'])
       expect(task.task_setting.cc_info.to_json).to eq(cc_info.to_json)
+      expect(@member.contacts.pluck(:email, :name)).to include(*cc_info.map { |info| info.values_at(:email, :name) })
+      expect(@member.contacts.where(email: '')).not_to exist
     end
+
+    include_examples 'cc_contact_examples', :post
 
     it 'should return 400_115 if invalid cert occassion', rpdoc_example_key: 400_115, rpdoc_example_name: '400_115 (invalid cert occassion)' do
       @params[:stages].first[:verify].first[:verify_type] = "cht_personal"

@@ -129,7 +129,9 @@ class DummyStage < Stage
     return unless source_type == 'SignTask'
     return if DummyStage.where(source_type: source_type, source_id: source_id).on_going.present?
 
-    sign_infos = Rails.cache.redis.keys("signtask:#{source_id}:dummystage:*:sign_info")
+    sign_infos = Rails.cache.redis.with do |conn|
+      conn.keys("signtask:#{source_id}:dummystage:*:sign_info")
+    end
     source.before_completed if sign_infos.blank?
   end
 

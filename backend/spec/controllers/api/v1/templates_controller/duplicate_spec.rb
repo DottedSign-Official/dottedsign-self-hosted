@@ -39,7 +39,8 @@ RSpec.describe Api::V1::TemplatesController, type: :request do
       expect(new_template.owner_id).to eq(@member.id)
       expect(new_template.has_order).to eq(@template.has_order)
       expect(new_template.status).to eq('active')
-      expect(new_template.code).to eq(@template.code)
+      expect(new_template.code).to be_nil # code stays unique to the source template
+      expect(@template.reload.code).to be_present
       expect(new_template.dummy_stages.count).to eq(@template.dummy_stages.count)
       expect(new_template.dummy_stages.first.actor_info).to eq(@template.dummy_stages.first.actor_info)
       expect(new_template.dummy_stages.first.sequence).to eq(@template.dummy_stages.first.sequence)

@@ -13,7 +13,7 @@ class Api::Internal::FilesController < Api::ApplicationController
   private
 
   def obtain_service_file
-    @service_file = ServiceFile.retrieve_from_code(params[:code])
+    @service_file = ServiceFile.retrieve_from_code(params[:code], purpose: :download)
     error_response(:file_not_found) if @service_file.nil?
   end
 end

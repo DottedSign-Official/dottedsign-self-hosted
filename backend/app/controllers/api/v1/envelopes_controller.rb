@@ -11,7 +11,7 @@ class Api::V1::EnvelopesController < Api::ApplicationController
   before_action :check_delete_envelope_accessibility, only: [:destroy]
   before_action :check_envelope_available, only: [:update, :destroy, :start, :preview_share_link, :duplicate]
   before_action :check_cert_occassion, only: [:create]
-  before_action :check_envelope_expired!, only: [:show, :update, :start, :preview_share_link]
+  before_action :check_envelope_expired!, only: [:update, :start, :preview_share_link]
   before_action :check_envelope_field_setting, only: [:create]
   before_action :check_field_setting_group_params, only: [:create, :update]
 
@@ -40,7 +40,7 @@ class Api::V1::EnvelopesController < Api::ApplicationController
   end
 
   def preview_share_link
-    success_response(share_link: @envelope.preview_share_link(params[:will_expired]))
+    success_response(share_link: @envelope.preview_share_link(ActiveModel::Type::Boolean.new.cast(params.fetch(:will_expired, true))))
   end
 
   def duplicate

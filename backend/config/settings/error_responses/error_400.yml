@@ -283,9 +283,6 @@ invalid_type_value:
 invalid_cert_occassion:
   error_code: 400_115
   error_message: cert occassion only allow sign
-invalid_domain:
-  error_code: 400_201
-  error_message: invalid domain
 already_confirmed:
   error_code: 400_202
   error_message: member is already confirmed

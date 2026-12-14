@@ -1,13 +1,13 @@
 module ReadableFileOperator
   include CommandExecute
 
-  IMPORT_CMD = "#{Settings.pdf_tool_path} xfdf -c %{cache_dir} %{font_opts} import form_to_annot %{imported_file} %{xfdf_file}".freeze
+  IMPORT_CMD = "xfdf -c %{cache_dir} %{font_opts} import form_to_annot %{imported_file} %{xfdf_file}".freeze
 
   def import_xfdf(stage, imported_file, working_dir, except_field_object_ids = [])
     sub_elements = format_sub_elements(stage, imported_file, working_dir, except_field_object_ids)
     import_cmd = IMPORT_CMD % sub_elements
-    import_res = execute_system_cmd(import_cmd)
-    raise ServiceError.new(:command_execute_failed, error_msg: "run '#{import_cmd}' failed: #{import_res}") if command_failed?(import_res)
+    import_res = execute_system_cmd(:kmpdf, import_cmd)
+    raise ServiceError.new(:command_execute_failed, error_msg: "run '#{import_cmd}' failed: #{import_res}") if import_res.failed?
     remove_used_files(sub_elements)
   end
 

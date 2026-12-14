@@ -3,8 +3,17 @@ require "rails_helper"
 RSpec.describe Api::ApplicationController, type: :controller do
   controller do
     prepend_before_action :allow_code_authentication_strategy
+    skip_before_action :setup_current_member, only: [:api_for_unexpected_error, :api_for_parameter_missing]
 
     def api_for_register_freeable; end
+
+    def api_for_unexpected_error
+      raise NoMethodError, "undefined method `pdf' for #<ServiceFile id: 1>"
+    end
+
+    def api_for_parameter_missing
+      params.require(:file)
+    end
   end
 
   before(:each) do
@@ -12,6 +21,8 @@ RSpec.describe Api::ApplicationController, type: :controller do
       namespace :api do
         scope module: :application do
           get 'api_for_register_freeable'
+          get 'api_for_unexpected_error'
+          get 'api_for_parameter_missing'
         end
       end
     end
@@ -61,6 +72,49 @@ RSpec.describe Api::ApplicationController, type: :controller do
       get @path, params: params
       expect(response).to have_http_status(403)
       expect(json['error_code']).to eq(403035)
+    end
+  end
+
+  describe 'error detail' do
+    around(:each) do |example|
+      original = Rails.configuration.x.expose_error_message
+      example.run
+      Rails.configuration.x.expose_error_message = original
+    end
+
+    it 'should never expose backtrace but write it to the log' do
+      allow(Rails.logger).to receive(:error)
+      get :api_for_unexpected_error
+      expect(json['error_message']).not_to include('.rb:')
+      expect(Rails.logger).to have_received(:error).with(/NoMethodError: .*\n.*\.rb:\d+/)
+    end
+
+    it 'should keep missing parameter name but hide backtrace' do
+      get :api_for_parameter_missing
+      expect(response).to have_http_status(400)
+      expect(json['error_message']).to include('param is missing or the value is empty: file')
+      expect(json['error_message']).not_to include('.rb:')
+    end
+
+    context 'when expose_error_message is false' do
+      before(:each) { Rails.configuration.x.expose_error_message = false }
+
+      it 'should hide exception message for unexpected errors' do
+        get :api_for_unexpected_error
+        expect(response).to have_http_status(500)
+        expect(json['error_code']).to eq(500000)
+        expect(json['error_message']).to eq('internal server error')
+      end
+    end
+
+    context 'when expose_error_message is true' do
+      before(:each) { Rails.configuration.x.expose_error_message = true }
+
+      it 'should include exception message for unexpected errors' do
+        get :api_for_unexpected_error
+        expect(response).to have_http_status(500)
+        expect(json['error_message']).to include('undefined method `pdf')
+      end
     end
   end
 end

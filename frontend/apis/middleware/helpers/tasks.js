@@ -786,7 +786,7 @@ export const parseTaskToNavbar = (() => {
     return {
       pdf: getPDF(data),
       hint: getHint(data),
-      resultType: getResultType(data),
+      resultType: getResultType(),
       navbar: {
         ...getExpiredRemind(data),
         ...getMoreMenu(data),

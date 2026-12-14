@@ -64,6 +64,8 @@ const toast = {
   postSetupFal: "postSetupFal",
   otpResendSuc: "otpResendSuc",
   otpResendFal: "otpResendFal",
+  invalidOtp: "invalidOtp",
+  kioskOtpFailed: "kioskOtpFailed",
   postSignAndSendSuc: "postSignAndSendSuc",
   postSignAndSendFal: "postSignAndSendFal",
   postTemplateSuc: "postTemplateSuc",

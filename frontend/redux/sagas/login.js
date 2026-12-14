@@ -24,7 +24,7 @@ export function* login({ payload }) {
         setTokenCookies(access_token, refresh_token, expires_in);
       }
     }
-  } catch (error) {
+  } catch {
     yield put({ type: loginActions.LOGIN_FAL });
     yield put({
       type: commonActions.OPEN_TOAST,
@@ -46,12 +46,12 @@ export function* register({ payload }) {
         type: commonActions.OPEN_TOAST,
         payload: toastErrorTypes[res.error_code] || toastStatus.commonError,
       });
-      yield put({ type: loginActions.REGSITER_FAL });
+      yield put({ type: loginActions.REGISTER_FAL });
     } else {
-      yield put({ type: loginActions.REGSITER_SUC });
+      yield put({ type: loginActions.REGISTER_SUC });
     }
-  } catch (error) {
-    yield put({ type: loginActions.REGSITER_FAL });
+  } catch {
+    yield put({ type: loginActions.REGISTER_FAL });
     yield put({
       type: commonActions.OPEN_TOAST,
       payload: toastStatus.commonError,
@@ -71,7 +71,7 @@ export function* forgetPwd({ data }) {
     } else {
       yield put({ type: loginActions.FORGET_PWD_SUC });
     }
-  } catch (error) {
+  } catch {
     yield put({ type: loginActions.FORGET_PWD_FAL });
     yield put({
       type: commonActions.OPEN_TOAST,
@@ -92,7 +92,7 @@ export function* resetPwd({ payload }) {
     } else {
       yield put({ type: loginActions.RESET_PWD_SUC });
     }
-  } catch (error) {
+  } catch {
     yield put({ type: loginActions.RESET_PWD_FAL });
     yield put({
       type: commonActions.OPEN_TOAST,
@@ -102,7 +102,7 @@ export function* resetPwd({ payload }) {
 }
 const eventListeners = [
   takeEvery(loginActions.LOGIN, login),
-  takeEvery(loginActions.REGSITER, register),
+  takeEvery(loginActions.REGISTER, register),
   takeEvery(loginActions.FORGET_PWD, forgetPwd),
   takeEvery(loginActions.RESET_PWD, resetPwd),
 ];

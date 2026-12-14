@@ -1,5 +1,4 @@
 import React, { useState } from "react";
-import PropTypes from "prop-types";
 import MoreActions from "../../components/MoreActions";
 import { useWithInDiv } from "../../helpers/customHooks";
 
@@ -30,15 +29,6 @@ const MoreActionsContainer = ({ actions }) => {
       actions={actions}
     />
   );
-};
-
-MoreActions.propTypes = {
-  actions: PropTypes.arrayOf(
-    PropTypes.shape({
-      name: PropTypes.string.isRequired,
-      func: PropTypes.func.isRequired,
-    }),
-  ),
 };
 
 export default MoreActionsContainer;

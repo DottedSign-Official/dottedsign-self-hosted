@@ -1,5 +1,5 @@
 import React, { useEffect } from "react";
-import uuid from "uuid/v1";
+import { v1 as uuid } from "uuid";
 import { useSelector, useDispatch } from "react-redux";
 import { postKioskCreate } from "../../redux/actions/create";
 import { getSignTask, setTaskUuid } from "../../redux/actions/sign";

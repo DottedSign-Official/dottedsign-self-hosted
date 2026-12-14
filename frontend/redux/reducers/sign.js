@@ -479,7 +479,7 @@ const sign = (state = initialState, action) =>
 
       case RESET_SIGN:
       case RESET_SIGN_ONLY:
-        Object.keys(initialState).map((key) => {
+        Object.keys(initialState).forEach((key) => {
           if (key === "signs" || key === "focus") {
             return null;
           }
@@ -528,7 +528,7 @@ const sign = (state = initialState, action) =>
       case GET_PUBLIC_FORM_SIGN_SUC:
       case READ_PUBLIC_FORM_SUC:
         draft.isLoading = false;
-        Object.keys(action.payload).map((key) => {
+        Object.keys(action.payload).forEach((key) => {
           draft[key] = action.payload[key];
         });
         break;

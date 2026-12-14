@@ -149,7 +149,11 @@ RSpec.describe Api::V1::PublicFormsController, type: :request do
       expect(json['data']['form_info']['completed_message']).to eq(@params[:completed_message])
       expect(json['data']['form_info']['reference_upload_links'].length).to eq(@params[:reference_setting].length)
       expect(json['data']['form_info']['completed_reference_upload_links'].length).to eq(@params[:completed_reference_setting].length)
+      expect(@member.contacts.pluck(:email, :name)).to include(*@params[:cc_info].map { |info| info.values_at(:email, :name) })
+      expect(@member.contacts.where(email: '')).not_to exist
     end
+
+    include_examples 'cc_contact_examples', :put, unpublish_form: true
 
     it 'should return 404_043 if form not found', rpdoc_example_key: 404_043, rpdoc_example_name: 'show public form failed (form not exist)' do
       @path = '/api/v1/public_forms/-1'

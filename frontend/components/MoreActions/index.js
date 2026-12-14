@@ -1,5 +1,4 @@
 import React from "react";
-import PropTypes from "prop-types";
 import Icon from "../Icon";
 import { Wrapper, WrapperIcon, ActionMenu, ActionMenuItem } from "./styled";
 
@@ -39,17 +38,6 @@ const MoreActions = ({
 MoreActions.defaultProps = {
   isMenuVisible: false,
   actions: [],
-};
-
-MoreActions.propTypes = {
-  onToggle: PropTypes.func.isRequired,
-  isMenuVisible: PropTypes.bool,
-  actions: PropTypes.arrayOf(
-    PropTypes.shape({
-      name: PropTypes.string.isRequired,
-      func: PropTypes.func.isRequired,
-    }),
-  ),
 };
 
 export default MoreActions;

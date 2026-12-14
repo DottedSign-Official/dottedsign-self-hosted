@@ -71,6 +71,8 @@
 
   "post_otp_resend_suc": "Resend success.",
   "post_otp_resend_fal": "Resend failed.",
+  "invalid_otp": "Invalid verification code. Please try again.",
+  "kiosk_otp_failed": "Unable to send the verification code. Please check the contact information.",
 
   "post_sign_and_send_suc": "Create success.",
   "post_sign_and_send_fal": "Create failed.",

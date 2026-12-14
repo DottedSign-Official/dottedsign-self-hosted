@@ -38,5 +38,26 @@ RSpec.describe Api::V1::FilesController, type: :request do
       post @path, params: @params, headers: @headers
       expect(assigns(:service_file)).to eq(@file)
     end
+
+    it 'should return 404038 when a download code is used to upload', rpdoc_example_key: 404038, rpdoc_example_name: 'upload file failed (download code)' do
+      post "/api/v1/files/upload/#{@file.download_code}", params: @params, headers: @headers
+      expect(response).to have_http_status(404)
+      expect(json['error_code']).to eq(404038)
+      expect(json['error_key']).to eq('file_not_found')
+    end
+
+    it 'should return 404038 when the upload code is expired', rpdoc_skip: true do
+      code = Base64.urlsafe_encode64(JWT.encode({ service_file_id: @file.id, expired_at: 1.hour.ago.to_i, purpose: 'upload' }, Secrets.jwt.secret, Secrets.jwt.encode_algorithm))
+      post "/api/v1/files/upload/#{code}", params: @params, headers: @headers
+      expect(response).to have_http_status(404)
+      expect(json['error_code']).to eq(404038)
+    end
+
+    it 'should return 404038 when a legacy code without purpose is used to upload', rpdoc_skip: true do
+      code = Base64.urlsafe_encode64(JWT.encode({ service_file_id: @file.id, exp: 2.days.after.to_i }, Secrets.jwt.secret, Secrets.jwt.encode_algorithm))
+      post "/api/v1/files/upload/#{code}", params: @params, headers: @headers
+      expect(response).to have_http_status(404)
+      expect(json['error_code']).to eq(404038)
+    end
   end
 end

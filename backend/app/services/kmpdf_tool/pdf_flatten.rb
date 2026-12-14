@@ -4,7 +4,7 @@ module KmpdfTool
 
     attr_reader :working_dir
 
-    FLATTEN_CMD = "#{Settings.pdf_tool_path} flatten -o %{output_file} %{input_file} %{flatten_type} page=%{page}".freeze
+    FLATTEN_CMD = "flatten -o %{output_file} %{input_file} %{flatten_type} page=%{page}".freeze
     # if page is -1, flatten all file; else only flatten specific page
 
     def initialize(input_file, flatten_type, page=-1)
@@ -16,8 +16,8 @@ module KmpdfTool
 
     def call
       flatten_cmd = FLATTEN_CMD % sub_elements
-      flatten_res = execute_system_cmd(flatten_cmd)
-      raise ServiceError.new(:command_execute_failed, error_msg: "run '#{flatten_cmd}' failed: #{flatten_res}") if command_failed?(flatten_res)
+      flatten_res = execute_system_cmd(:kmpdf, flatten_cmd)
+      raise ServiceError.new(:command_execute_failed, error_msg: "run '#{flatten_cmd}' failed: #{flatten_res}") if flatten_res.failed?
       @result = sub_elements[:output_file]
     end
 

@@ -36,5 +36,22 @@ RSpec.describe Api::Internal::FilesController, type: :request do
       expect(json['error_code']).to eq(404038)
       expect(json['error_key']).to eq('file_not_found')
     end
+
+    it 'should return 404038 when an upload code is used to download', rpdoc_skip: true do
+      get "/api/internal/files/download/#{@file.upload_code}?#{URI.encode_www_form(@params)}"
+      expect(response).to have_http_status(404)
+      expect(json['error_code']).to eq(404038)
+    end
+
+    %w[destroy delete_file exit!].each do |attach_type|
+      it "should return 400417 and keep the file if attach_type is #{attach_type}", rpdoc_skip: true do
+        @params[:attach_type] = attach_type
+        get "#{@path}?#{URI.encode_www_form(@params)}"
+        expect(response).to have_http_status(400)
+        expect(json['error_key']).to eq('invalid_params')
+        expect(@file.reload.deleted_at).to be_nil
+        expect(@file.file).to be_attached
+      end
+    end
   end
 end

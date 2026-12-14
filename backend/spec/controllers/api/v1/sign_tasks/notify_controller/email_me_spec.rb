@@ -37,6 +37,16 @@ RSpec.describe Api::V1::SignTasks::NotifyController, type: :request do
       expect(json['error_code']).to eq(400040)
     end
 
+    it 'should return 403036 if task not related', rpdoc_example_key: 403036, rpdoc_example_name: 'send backup mail to myself failed (task not related)' do
+      task = FactoryBot.create(:not_related)
+      @params[:sign_task_id] = task.id
+      post @path, params: @params.to_json, headers: @headers
+      expect(response).to have_http_status(403)
+      expect(json['error_code']).to eq(403036)
+      expect(json['error_key']).to eq('task_not_accessible')
+      expect(Notification::BackupMailWorker).not_to have_received(:perform_async)
+    end
+
     it 'should return 400003 if invalid member', rpdoc_example_key: 400003, rpdoc_example_name: 'send backup mail to myself failed (invalid member)', skip_auth: true do
       @headers['Authorization'] = 'Bearer invalid-token'
       post @path, params: @params.to_json, headers: @headers

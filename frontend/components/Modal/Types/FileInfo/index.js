@@ -21,12 +21,6 @@ import {
   WrapperInner,
 } from "./styled";
 
-import PropTypes, {
-  statusText,
-  envelopeOrTaskId,
-  envelopeOrFilename,
-} from "../../../../helpers/propTypes";
-
 const FileInfo = ({ onModalClose, data: { tabType, data } }) => {
   const { t } = useTranslation("modal");
   const { isLoading, auditTrail } = useSelector((state) => state.sign);
@@ -104,31 +98,6 @@ const FileInfo = ({ onModalClose, data: { tabType, data } }) => {
       </WrapperRecords>
     </Wrapper>
   );
-};
-
-FileInfo.propTypes = {
-  onModalClose: PropTypes.func.isRequired,
-  data: PropTypes.shape({
-    tabType: PropTypes.string.isRequired,
-    data: PropTypes.shape({
-      taskId: envelopeOrTaskId,
-      envelopeId: envelopeOrTaskId,
-      filename: envelopeOrFilename,
-      envelopeName: envelopeOrFilename,
-      thumbnail: PropTypes.string.isRequired,
-      createTime: PropTypes.string.isRequired,
-      modifiedTime: PropTypes.string.isRequired,
-      stages: PropTypes.arrayOf(
-        PropTypes.shape({
-          ...statusText,
-          iconURL: PropTypes.string.isRequired,
-          name: PropTypes.string.isRequired,
-          email: PropTypes.string.isRequired,
-          isResend: PropTypes.bool.isRequired,
-        }),
-      ),
-    }).isRequired,
-  }).isRequired,
 };
 
 export default FileInfo;

@@ -12,6 +12,7 @@ class Api::V1::Developer::MembersController < Api::V1::DeveloperController
     member = Member.find_by(email: modify_status_params[:email])
     return error_response(:member_not_found) if member.nil?
     member.update!(status: modify_status_params[:status])
+    member.revoke_access_tokens if member.inactive?
     success_response
   end
 

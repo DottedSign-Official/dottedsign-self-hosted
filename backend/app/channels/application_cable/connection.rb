@@ -19,11 +19,11 @@ module ApplicationCable
     end
 
     def fetch_member_by_token(access_token)
-      token = Doorkeeper::AccessToken.find_by_token(access_token)
-      return if token.blank?
+      token = Doorkeeper::AccessToken.by_token(access_token)
+      return if token.blank? || !token.accessible?
 
       current_member = Member.find_by_id(token.resource_owner_id)
-      return if current_member.blank?
+      return if current_member.blank? || current_member.inactive?
 
       current_member
     end

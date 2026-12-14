@@ -20,7 +20,7 @@ module ParamsHelper
   def setting_params(setting_class)
     process_setting_params(params)
     [
-      :inform_enable, :forget_remind, :deadline, :message, :completed_message, :expire_remind_at, :need_otp_verify, :receiver_lang, :need_ca,
+      :inform_enable, :forget_remind, :deadline, :message, :completed_message, :expire_remind_at, :need_otp_verify, :receiver_lang, :need_ca, :metadata,
       *setting_class.extra_permitted_attributes,
       cc_info: [:email, :name], reference_setting: reference_attrs, completed_reference_setting: reference_attrs
     ]
@@ -94,6 +94,7 @@ module ParamsHelper
   private
 
   def process_setting_params(params)
+    validate_setting_metadata(params)
     params[:forget_remind] = current_member.forget_remind if params[:forget_remind].nil?
     params[:deadline] = Time.at(params[:deadline]) if params[:deadline].present?
     if params[:expire_remind]
@@ -134,6 +135,13 @@ module ParamsHelper
       return concrete_field.errors[:options] if concrete_field.errors[:options].present?
     end
     []
+  end
+
+  def validate_setting_metadata(params)
+    m = params[:metadata]
+    return if m.nil? || m.is_a?(String)
+
+    raise ErrorResponse::RequestError.new(:invalid_params, error_message: 'metadata must be a string')
   end
 
 end

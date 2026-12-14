@@ -62,7 +62,7 @@ class Api::V1::SignTasksController < Api::ApplicationController
   end
 
   def preview_share_link
-    success_response(share_link: @task.preview_share_link(params[:will_expired]))
+    success_response(share_link: @task.preview_share_link(ActiveModel::Type::Boolean.new.cast(params.fetch(:will_expired, true))))
   end
 
   def duplicate

@@ -42,6 +42,28 @@ RSpec.describe Api::V1::TemplatesController, type: :request do
       expect(json['error_code']).to eq(404031)
     end
 
+    it 'should return 403033 if task not owned', rpdoc_example_key: 403033, rpdoc_example_name: 'share template file to task failed (task not owned)' do
+      task = FactoryBot.create(:draft_task, owner: FactoryBot.create(:member_a))
+      @params[:sign_task_id] = task.id
+      post @path, params: @params.to_json, headers: @headers
+
+      expect(response).to have_http_status(403)
+      expect(json['error_code']).to eq(403033)
+      expect(json['error_key']).to eq('task_not_owned')
+      expect(task.reload.sign_events.map(&:action_name)).not_to include('task_from_template')
+    end
+
+    it 'should return 400030 if task is not draft', rpdoc_example_key: 400030, rpdoc_example_name: 'share template file to task failed (task is not draft)' do
+      task = FactoryBot.create(:completed_task1)
+      @params[:sign_task_id] = task.id
+      post @path, params: @params.to_json, headers: @headers
+
+      expect(response).to have_http_status(400)
+      expect(json['error_code']).to eq(400030)
+      expect(json['error_key']).to eq('task_is_not_draft')
+      expect(task.reload.sign_events.map(&:action_name)).not_to include('task_from_template')
+    end
+
     it 'should return 400003 if invalid member', rpdoc_example_key: 400003, rpdoc_example_name: 'share template file to task failed (invalid member)', skip_auth: true do
       @headers['Authorization'] = 'Bearer invalid-token'
       post @path, params: @params.to_json, headers: @headers

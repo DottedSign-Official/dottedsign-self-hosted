@@ -9,7 +9,7 @@ import {
   take,
 } from "redux-saga/effects";
 import Router from "next/router";
-import uuid from "uuid/v1";
+import { v1 as uuid } from "uuid";
 import { parse } from "papaparse";
 import jschardet from "jschardet";
 
@@ -213,7 +213,7 @@ function* checkSettings({ data }) {
       yield put({ type: createActions.CHECK_SETTINGS_SUC });
       yield call(Router.push, nextPage);
     }
-  } catch (error) {
+  } catch {
     yield put({ type: createActions.CHECK_SETTINGS_FAL });
     yield put({
       type: commonActions.OPEN_TOAST,
@@ -487,7 +487,7 @@ function* putDraft({ data }) {
     yield delay(4000);
     yield put({ type: createActions.PUT_DRAFT_SUC });
     yield call(Router.push, "/tasks");
-  } catch (err) {
+  } catch {
     yield call(putDraftFal);
   }
 }
@@ -510,8 +510,7 @@ function* postDraftToCreate({ data }) {
       task_id: data.taskId,
       envelope_id: data.envelopeId,
     });
-    if (resp2.error_code) {
-      yield call(postDraftToTaskFal);
+    if (!resp2) {
       return null;
     }
 
@@ -550,7 +549,7 @@ function* postDraftToCreate({ data }) {
     } else {
       yield call(Router.push, `/task?taskId=${data.taskId}`);
     }
-  } catch (err) {
+  } catch {
     yield call(postDraftToTaskFal);
   }
 }
@@ -573,8 +572,7 @@ function* postCreate({ data }) {
       envelope_id: resp.envelopeId,
     });
 
-    if (resp2.error_code) {
-      yield call(postCreateFal);
+    if (!resp2) {
       return null;
     }
 
@@ -616,7 +614,7 @@ function* postCreate({ data }) {
     } else {
       yield call(Router.push, `/task?taskId=${resp.taskId}`);
     }
-  } catch (err) {
+  } catch {
     yield call(postCreateFal);
   }
 }
@@ -629,7 +627,7 @@ function* postDraft({ data }) {
     // NOTE: create
     const resp = yield call(createDraft, { data });
     if (!resp) {
-      yield put({ type: createActions.POST_CREATE_FAL });
+      yield put({ type: createActions.POST_DRAFT_FAL });
       return null;
     }
 
@@ -648,7 +646,7 @@ function* postDraft({ data }) {
     yield delay(5000);
     yield put({ type: createActions.POST_DRAFT_SUC });
     yield call(Router.push, "/tasks");
-  } catch (err) {
+  } catch {
     yield call(postDraftFal);
   }
 }
@@ -698,7 +696,7 @@ function* postTemplate({ data }) {
     yield take(commonActions.CLOSE_TOAST);
     yield call(Router.push, "/settings/template");
     yield put({ type: createActions.POST_TEMPLATE_SUC });
-  } catch (err) {
+  } catch {
     yield call(postTemplateFal);
   }
 }
@@ -776,7 +774,7 @@ function* putTemplate({ data }) {
     });
     yield delay(4000);
     yield call(Router.push, "/settings/template");
-  } catch (err) {
+  } catch {
     yield call(putTemplateFal);
   }
 }
@@ -1155,7 +1153,7 @@ function* prepareDraftData({ data, isTemplate }) {
       references,
       completedMessage,
       completedReferences,
-      ccInfos,
+      ccInfos = [],
       isReplaceTemplate,
       isPublicForm,
       is_encrypted,
@@ -1701,7 +1699,10 @@ function* createDraft({ isTemplate, data }) {
   try {
     const isEnvelope = data.is_envelope;
     const getCreateInfo = (state) => state.create;
-    const { templateId } = yield select(getCreateInfo);
+    const { templateId, isReplaceTemplate } = yield select(getCreateInfo);
+    // NOTE: replace document (抽換底稿); flag can be stale if files were removed
+    const isReplaceDocument =
+      templateId && isReplaceTemplate && data.files?.length > 0;
     let toTransfer = yield call(prepareDraftData, { isTemplate, data });
     if (toTransfer.isFailed) {
       isTemplate
@@ -1776,7 +1777,7 @@ function* createDraft({ isTemplate, data }) {
           return call(uploadFile, info.upload_link, fileData.file);
         }),
       );
-    } else if (data.files.length > 0) {
+    } else if (data.files.length > 0 && (!templateId || isReplaceDocument)) {
       const uploadFileResResult = yield call(
         uploadFile,
         resp.data.upload_link,
@@ -1821,9 +1822,6 @@ function* createDraft({ isTemplate, data }) {
         });
       });
     }
-
-    // NOTE: replace document (抽換底稿)
-    const isReplaceDocument = templateId && data.files.length > 0;
 
     // NOTE: src: determine if a timeout or a normal socket resp
     if (templateId && !isReplaceDocument) {
@@ -1915,7 +1913,7 @@ function* startDraft(payload) {
     }
 
     return true;
-  } catch (err) {
+  } catch {
     yield put({ type: createActions.POST_CREATE_FAL });
     yield put({
       type: commonActions.OPEN_TOAST,
@@ -2050,7 +2048,7 @@ function* modifyDraft({ data, isTemplate }) {
     }
 
     return resp;
-  } catch (err) {
+  } catch {
     if (isTemplate) {
       yield put({ type: createActions.PUT_TEMPLATE_FAL });
       yield put({
@@ -2683,6 +2681,8 @@ function* postSignAndSend({ data }) {
           toastId: "Assign-FieldsSend-Failed-Createtask-SignYourself",
         });
       }
+
+      return null;
     } else {
       // NOTE: upload file
       let formData = new FormData();
@@ -2759,7 +2759,7 @@ function* setAttachments({ data }) {
       type: commonActions.OPEN_TOAST,
       payload: toastStatus.commonError,
     });
-  } catch (err) {
+  } catch {
     yield put({
       type: commonActions.OPEN_TOAST,
       payload: toastStatus.commonError,
@@ -2777,6 +2777,7 @@ function* setBulkList({ data }) {
         type: commonActions.OPEN_TOAST,
         payload: toastStatus.commonError,
       });
+      return;
     }
 
     const getCreate = (state) => state.create;
@@ -2845,7 +2846,7 @@ function* setBulkList({ data }) {
         // NOTE: nullable cont
         if (idx === 0 || idx === 1) {
           if (idx === 0 && (val === null || val === "")) {
-            itmValid[header[0]] = fileName;
+            itmValid[idx] = fileName;
           }
 
           validCount += 1;
@@ -3154,7 +3155,7 @@ function* postPublicForm({ data }) {
       yield put({ type: createActions.POST_PUBLIC_FORM_FAL });
       yield put({
         type: commonActions.OPEN_TOAST,
-        payload: toastStatus.phoneRequired,
+        payload: toastStatus.invalidPhone,
       });
       return;
     }
@@ -3656,7 +3657,7 @@ function* putPublicForm({ data }) {
       yield put({ type: createActions.PUT_PUBLIC_FORM_FAL });
       yield put({
         type: commonActions.OPEN_TOAST,
-        payload: toastStatus.phoneRequired,
+        payload: toastStatus.invalidPhone,
       });
       return;
     }
@@ -3678,15 +3679,17 @@ function* putPublicForm({ data }) {
         };
       }
 
-      if (signer.verify?.length > 1) {
+      if (signer.verify?.length > 0) {
         const smsItm = signer.verify.find((itm) => itm.verify_type === "sms");
 
-        return {
-          signer_type: "normal_signer",
-          name: signer.name,
-          email: signer.email,
-          phone: smsItm.verify_source,
-        };
+        if (smsItm) {
+          return {
+            signer_type: "normal_signer",
+            name: signer.name,
+            email: signer.email,
+            phone: smsItm.verify_source,
+          };
+        }
       }
 
       return {
@@ -3852,9 +3855,9 @@ function* postKioskCreate({ data }) {
       yield put({ type: createActions.POST_KIOSK_CREATE_FAL });
 
       let coverType;
-      if (resp.error_code === 4001003) {
+      if (respCreate.error_code === 4001003) {
         coverType = EMBEDDED_STATUS.overLimit;
-      } else if (resp.error_code === 401207) {
+      } else if (respCreate.error_code === 401207) {
         coverType = EMBEDDED_STATUS.invalidTask;
       } else {
         coverType = EMBEDDED_STATUS.unableCreateKiosk;

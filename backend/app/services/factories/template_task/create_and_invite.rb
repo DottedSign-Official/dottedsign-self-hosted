@@ -123,11 +123,15 @@ class Factories::TemplateTask::CreateAndInvite < ServiceCaller
   end
 
   def create_stage_field_settings(stage, dummy_field_settings)
+    # deep_dup keeps the template's field_setting_group_id; rebind each field to the group already
+    # created for this stage, matched by field_group_object_id (nil when this stage has no such group)
+    field_setting_groups = stage.field_setting_groups.index_by(&:field_group_object_id)
     dummy_field_settings.each do |dummy_setting|
       setting = dummy_setting.deep_dup
       setting.source = @task
       setting.stage = stage
       setting.field_value = nil
+      setting.field_setting_group = field_setting_groups[dummy_setting.field_setting_group&.field_group_object_id]
       setting.save
     end
   end

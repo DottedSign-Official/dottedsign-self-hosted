@@ -58,8 +58,7 @@ const auth = (state = initialState, action) =>
         break;
 
       case CLEAR_USER:
-        draft = initialState;
-        break;
+        return initialState;
       case SET_GROUP:
         draft.organization = action.payload.org;
         break;

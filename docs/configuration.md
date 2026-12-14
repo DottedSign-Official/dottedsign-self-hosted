@@ -190,6 +190,7 @@ These map mailer events to internal API paths. Default values match
 | Name | Required | Default | Description |
 | --- | --- | --- | --- |
 | `TZ` | No | `Asia/Taipei` | Container time zone. |
+| `RAILS_LOG_LEVEL` | No | `info` | Log level when `RAILS_ENV=production` (`debug`, `info`, `warn`, `error`, `fatal`). |
 
 ## LDAP
 

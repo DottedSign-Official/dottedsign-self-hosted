@@ -27,6 +27,8 @@ import Pdf from "../../components/Pdf";
 import SidePanel from "../../components/SidePanel";
 
 import { PageWrapper } from "../../global/styled";
+import { useLicenseHook } from "../../helpers/license";
+import { LICENSE_TYPE } from "../../constants/licenseTypes";
 import {
   WrapperFull,
   WrapperLeft,
@@ -46,6 +48,9 @@ const DocumentDetails = () => {
   const dispatch = useDispatch();
 
   const setEnvelopeName = (data) => dispatch(setEnvelopeNameAction(data));
+
+  const envelopeId = Router.query.envelopeId;
+  const isEnvelopeLicensed = useLicenseHook(LICENSE_TYPE.ENVELOPE);
 
   useEffect(() => {
     dispatch(setIsEnvelope(true));
@@ -95,6 +100,10 @@ const DocumentDetails = () => {
       dispatch(openModal({ modalType: MODAL_TYPE.notifyHotkeys }));
     }
   }, [isRenderDone, dispatch, isInit]);
+
+  if (!envelopeId && !isEnvelopeLicensed) {
+    return <></>;
+  }
 
   return (
     <PageWrapper backcolor="#EEEFF3">

@@ -2,7 +2,8 @@ module StageHelper
 
   def setup_stage
     if params[:envelope_id].present?
-      @stage = SignStage.find_by(sequence: DummyStage.find_by(id: params[:stage_id])&.sequence)
+      dummy_stage = DummyStage.find_by(id: params[:stage_id])
+      @stage = StageFinder.find_by_sequence(dummy_stage&.source&.sign_stages, dummy_stage&.sequence)
     else
       @stage = SignStage.find_by(id: params[:stage_id])
     end

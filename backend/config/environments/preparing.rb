@@ -16,6 +16,9 @@ Rails.application.configure do
   # Full error reports are disabled and caching is turned on.
   config.consider_all_requests_local = false
 
+  # Whether API error responses include the exception message (backtrace is never exposed, only logged).
+  config.x.expose_error_message = false
+
   # Ensures that a master key has been made available in either ENV["RAILS_MASTER_KEY"]
   # or in config/master.key. This key is used to decrypt credentials (and other encrypted files).
   # config.require_master_key = true
@@ -117,7 +120,7 @@ Rails.application.configure do
       ua: headers[:HTTP_USER_AGENT],
       exception: event.payload[:exception],
       params: event.payload[:params].reject { |k| %w(controller action).include? k },
-      access_token: headers[:Authorization],
+      authorization_present: headers[:Authorization].present?,
       email: event.payload[:email],
       member_id: event.payload[:member_id],
       error_response: event.payload[:error_response]

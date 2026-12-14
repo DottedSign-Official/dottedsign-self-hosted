@@ -6,7 +6,7 @@ module FileUtils
       file_name_count = {}
 
       Zip.unicode_names = true
-      Zip::File.open(zip_file_path, Zip::File::CREATE) do |zipfile|
+      Zip::File.open(zip_file_path, create: true) do |zipfile|
         files.each do |target_file|
           file_name, file_content = setup_file_info(attach_type, target_file, file_name_count)
           zipfile.get_output_stream(file_name.force_encoding('utf-8')) { |f| f.write(file_content) }

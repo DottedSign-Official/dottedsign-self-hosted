@@ -5,7 +5,7 @@ module KmpdfTool
     attr_reader :working_dir
 
     GENERATE_ANNOT_TYPES = ['link', 'underline'].freeze
-    GENERATE_CMD = "#{Settings.pdf_tool_path} json -j %{json_file} %{output_file_opt} %{input_file}".freeze
+    GENERATE_CMD = "json -j %{json_file} %{output_file_opt} %{input_file}".freeze
 
     def initialize(field_settings, input_file, generate_annot_types: [], incremental_update: false)
       @field_settings = field_settings || []
@@ -49,8 +49,8 @@ module KmpdfTool
         json_file: @json_file
       }
       generate_cmd = GENERATE_CMD % cmd_info
-      generate_result = execute_system_cmd(generate_cmd)
-      raise ServiceError.new(:command_execute_failed, error_message: "run '#{generate_cmd}' failed: #{generate_result}") if command_failed?(generate_result)
+      generate_result = execute_system_cmd(:kmpdf, generate_cmd)
+      raise ServiceError.new(:command_execute_failed, error_message: "run '#{generate_cmd}' failed: #{generate_result}") if generate_result.failed?
     end
 
     def cmd_json_content

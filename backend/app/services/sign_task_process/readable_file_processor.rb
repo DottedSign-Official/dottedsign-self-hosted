@@ -34,7 +34,7 @@ class SignTaskProcess::ReadableFileProcessor < ServiceCaller
     raise generator.error if generator.failed?
 
     completed_path = generator.result
-    if task.setting.is_encrypted
+    if task.setting&.is_encrypted
       completed_with_password_path = Document::SetPassword.new(completed_path, task.setting.completion_password).call
       return completed_with_password_path
     end

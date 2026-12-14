@@ -16,7 +16,10 @@ module SettingDisplayable
       remind_days_before_expire: nil,
       deadline: nil,
       need_otp_verify: false,
-      receiver_lang: owner.receiver_lang
+      receiver_lang: owner.receiver_lang,
+      need_ca: false,
+      is_encrypted: false,
+      metadata: nil
     }
   end
 

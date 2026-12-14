@@ -236,7 +236,7 @@ export function* getGroupMember() {
       type: adminActions.GET_GROUP_MEMBER_SUC,
       payload,
     });
-  } catch (err) {
+  } catch {
     yield put({ type: adminActions.GET_GROUP_MEMBER_FAL });
   }
 }
@@ -268,7 +268,7 @@ export function* setMemberRole({ data }) {
     } else {
       yield put({ type: adminActions.GET_ORGANIZATION });
     }
-  } catch (err) {
+  } catch {
     yield put({ type: adminActions.SET_MEMBER_ROLE_FAL });
   }
 }
@@ -335,7 +335,7 @@ export function* delGroupMember({ data }) {
       payload: toastStatus.delGroupSuc,
     });
     yield put({ type: adminActions.GET_ORGANIZATION });
-  } catch (err) {
+  } catch {
     yield put({ type: adminActions.DEL_GROUP_MEMBER_FAL });
   }
 }
@@ -483,7 +483,7 @@ export function* getGroupPermission() {
       type: adminActions.GET_GROUP_PERMISSION_SUC,
       payload: resp.data,
     });
-  } catch (err) {
+  } catch {
     yield put({ type: adminActions.GET_GROUP_PERMISSION_FAL });
   }
 }
@@ -848,7 +848,7 @@ export function* getRolesList({ payload }) {
       type: adminActions.GET_ROLES_LIST_SUC,
       payload: resp.data,
     });
-  } catch (err) {
+  } catch {
     yield put({ type: adminActions.GET_ROLES_LIST_FAL });
   }
 }
@@ -862,7 +862,7 @@ export function* changeRolePriority({ payload }) {
     }
     const { group_id } = payload;
     yield put({ type: adminActions.GET_ROLES_LIST, payload: { group_id } });
-  } catch (err) {
+  } catch {
     yield put({ type: adminActions.CHANGE_ROLE_PRIORITY_FAL });
   }
 }
@@ -882,7 +882,7 @@ export function* createRole({ payload }) {
     }
     const { group_id } = payload;
     yield put({ type: adminActions.GET_ROLES_LIST, payload: { group_id } });
-  } catch (err) {
+  } catch {
     yield put({ type: adminActions.CREATE_ROLE_FAL });
   }
 }
@@ -903,7 +903,7 @@ export function* deleteRole({ payload }) {
     }
     const { group_id } = payload;
     yield put({ type: adminActions.GET_ROLES_LIST, payload: { group_id } });
-  } catch (err) {
+  } catch {
     yield put({ type: adminActions.DELETE_ROLE_FAL });
   }
 }

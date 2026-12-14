@@ -3,14 +3,7 @@ module TaskRelated
     extend ActiveSupport::Concern
 
     def callback_params
-      {
-        completed_at: completed_at.to_i,
-        download_link: {
-          completed: completed_file.download_link,
-          audit_trail: audit_trail_file.download_link,
-          signature_compressed: signature_compressed_file&.download_link
-        }
-      }
+      TaskRelated.callback_params_builder_class.new(self).build
     end
   end
 end

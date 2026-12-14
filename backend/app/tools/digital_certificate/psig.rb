@@ -4,8 +4,6 @@ module DigitalCertificate
   class Psig
     extend CommandExecute
 
-    BINARY = Settings.digital_signature.psig.path.freeze
-
     class << self
       def default_sign_info
         psig = Settings.digital_signature.psig
@@ -33,22 +31,22 @@ module DigitalCertificate
       end
 
       def sign_prepare(input_file, tbs_file, sign_info, pdf_password: nil)
-        execute_system_cmd(build_prepare_cmd(input_file, tbs_file, sign_info, pdf_password: pdf_password))
+        execute_system_cmd(:psig, build_prepare_cmd(input_file, tbs_file, sign_info, pdf_password: pdf_password))
       end
 
       def sign_complete(input_file, raw_signature_file, output_file, sign_info, pdf_password: nil)
-        execute_system_cmd(build_complete_cmd(input_file, raw_signature_file, output_file, sign_info, pdf_password: pdf_password))
+        execute_system_cmd(:psig, build_complete_cmd(input_file, raw_signature_file, output_file, sign_info, pdf_password: pdf_password))
       end
 
       def sign(input_file, output_file, sign_info, pdf_password: nil)
-        execute_system_cmd(build_sign_cmd(input_file, output_file, sign_info, pdf_password: pdf_password))
+        execute_system_cmd(:psig, build_sign_cmd(input_file, output_file, sign_info, pdf_password: pdf_password))
       end
 
       private
 
       def build_prepare_cmd(input_file, tbs_file, sign_info, pdf_password: nil)
         parts = [
-          shellescape(BINARY), 'sign-prepare',
+          'sign-prepare',
           opt('--input-file', input_file),
           opt('--tbs-file', tbs_file),
           opt('--signer-certificate-file', sign_info[:signer_certificate_file]),
@@ -64,7 +62,7 @@ module DigitalCertificate
       def build_complete_cmd(input_file, raw_signature_file, output_file, sign_info, pdf_password: nil)
         cert_flags = Array(sign_info[:certificate_files]).map { |f| opt('--certificate-file', f) }
         parts = [
-          shellescape(BINARY), 'sign-complete',
+          'sign-complete',
           opt('--input-file', input_file),
           opt('--raw-signature-file', raw_signature_file),
           opt('--output-file', output_file),
@@ -84,7 +82,7 @@ module DigitalCertificate
 
       def build_sign_cmd(input_file, output_file, sign_info, pdf_password: nil)
         parts = [
-          shellescape(BINARY), 'sign',
+          'sign',
           opt('--input-file', input_file),
           opt('--output-file', output_file),
           opt('--reason', sign_info[:reason]),

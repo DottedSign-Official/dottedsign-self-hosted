@@ -16,19 +16,30 @@ module OnPremiseLicense
     end
 
     def license_info
-      restrictions = @license&.restrictions
       {
-        starts_at: @license&.starts_at,
-        expires_at: @license&.expires_at,
-        group_enable: restrictions[:group_enable],
-        plan: restrictions[:plan],
+        starts_at: format_time(@license&.starts_at),
+        expires_at: format_time(@license&.expires_at),
+      }.merge(license_restrictions)
+    end
+
+    # Exports every restriction in the license as-is, then applies explicit
+    # overrides. To customize, override `restriction_overrides` in a subclass.
+    def license_restrictions
+      restrictions = @license&.restrictions || {}
+      restrictions.merge(restriction_overrides(restrictions))
+    end
+
+    def restriction_overrides(restrictions)
+      {
         template: template_license(restrictions[:template]),
-        sign_task: restrictions[:sign_task],
-        setting: restrictions[:setting],
         otp_verify: otp_verify_license(restrictions[:otp_verify]),
-        authenticate_member: restrictions[:authenticate_member],
         certificate_authority: certificate_authority_license(restrictions[:certificate_authority])
       }
+    end
+
+    def format_time(value)
+      time = value&.in_time_zone
+      time&.strftime('%Y-%m-%dT%H:%M%:z')&.sub(/\+00:00\z/, 'Z')
     end
 
     def template_license(restriction)

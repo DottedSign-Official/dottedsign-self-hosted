@@ -52,21 +52,50 @@
     <policy domain="coder" rights="read|write" pattern="{GIF,JPEG,PNG,WEBP}" />
 -->
 <policymap>
-  <!-- prevent command injection: disable ghostscript format types -->
+  <!--
+    Deny rules mirror the policy shipped with activestorage 8.0.5.2 / 8.1.4.1
+    (GHSA-f3w6-w445-fwh9). ImageMagick picks a coder from the file content, so every
+    alias token is denied one by one. Must work under both ImageMagick 6 and 7.
+    Never put a backtick in this file: the tokenizer drops rules up to the next apostrophe.
+  -->
+  <!-- Scripting coders that read and write files named inside the image. -->
+  <policy domain="coder" rights="none" pattern="MSL" />
+  <policy domain="coder" rights="none" pattern="MVG" />
+  <!-- Coders that read or delete a file other than the image being processed. -->
+  <policy domain="coder" rights="none" pattern="EPHEMERAL" />
+  <policy domain="coder" rights="none" pattern="TEXT" />
+  <policy domain="coder" rights="none" pattern="MPC" />
+  <!-- Coders that display to a screen. -->
+  <policy domain="coder" rights="none" pattern="SHOW" />
+  <policy domain="coder" rights="none" pattern="WIN" />
+  <policy domain="coder" rights="none" pattern="PLT" />
+  <!-- Coders that read a remote or local reference outside the image. -->
+  <policy domain="coder" rights="none" pattern="URL" />
+  <policy domain="coder" rights="none" pattern="HTTP" />
+  <policy domain="coder" rights="none" pattern="HTTPS" />
+  <policy domain="coder" rights="none" pattern="FTP" />
+  <policy domain="coder" rights="none" pattern="FILE" />
+  <!-- Ghostscript, GhostXPS and GhostPCL backed coders and the gs delegate. PDF thumbnails go through kmpdf, not ImageMagick. -->
+  <policy domain="delegate" rights="none" pattern="gs" />
   <policy domain="coder" rights="none" pattern="PS" />
   <policy domain="coder" rights="none" pattern="PS2" />
   <policy domain="coder" rights="none" pattern="PS3" />
   <policy domain="coder" rights="none" pattern="EPS" />
+  <policy domain="coder" rights="none" pattern="EPS2" />
+  <policy domain="coder" rights="none" pattern="EPS3" />
+  <policy domain="coder" rights="none" pattern="EPI" />
+  <policy domain="coder" rights="none" pattern="EPSF" />
+  <policy domain="coder" rights="none" pattern="EPSI" />
+  <policy domain="coder" rights="none" pattern="EPT" />
+  <policy domain="coder" rights="none" pattern="EPT2" />
+  <policy domain="coder" rights="none" pattern="EPT3" />
+  <policy domain="coder" rights="none" pattern="PDF" />
+  <policy domain="coder" rights="none" pattern="AI" />
+  <policy domain="coder" rights="none" pattern="EPDF" />
+  <policy domain="coder" rights="none" pattern="PDFA" />
+  <policy domain="coder" rights="none" pattern="POCKETMOD" />
   <policy domain="coder" rights="none" pattern="XPS" />
-  <policy domain="coder" rights="none" pattern="EPHEMERAL" />
-  <policy domain="coder" rights="none" pattern="URL" />
-  <policy domain="coder" rights="none" pattern="HTTPS" />
-  <policy domain="coder" rights="none" pattern="MVG" />
-  <policy domain="coder" rights="none" pattern="MSL" />
-  <policy domain="coder" rights="none" pattern="TEXT" />
-  <policy domain="coder" rights="none" pattern="SHOW" />
-  <policy domain="coder" rights="none" pattern="WIN" />
-  <policy domain="coder" rights="none" pattern="PLT" />
+  <policy domain="coder" rights="none" pattern="PCL" />
   <!-- <policy domain="system" name="shred" value="2"/> -->
   <!-- <policy domain="system" name="precision" value="6"/> -->
   <!-- <policy domain="system" name="memory-map" value="anonymous"/> -->

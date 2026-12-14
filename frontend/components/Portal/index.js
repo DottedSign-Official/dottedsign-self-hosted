@@ -1,6 +1,5 @@
 import { useState, useEffect } from "react";
 import ReactDOM from "react-dom";
-import PropTypes from "prop-types";
 
 const createContainer = (zIndex) => {
   const container = document.createElement("div");
@@ -34,11 +33,6 @@ const Portal = ({ zIndex, children }) => {
   }, [container, zIndex]);
 
   return container ? ReactDOM.createPortal(children, container) : children;
-};
-
-Portal.propTypes = {
-  zIndex: PropTypes.number,
-  children: PropTypes.element.isRequired,
 };
 
 Portal.defaultProps = {

@@ -21,7 +21,7 @@ module DigitalCertificator
         visible_signature_image_file: @image_path
       )
       resp = DigitalCertificate::Psig.sign(@file_path, output_path, sign_info)
-      raise ServiceError.new(:digit_sign_failed, error_msg: resp.to_s) if command_failed?(resp, failed_regex: /stderr/)
+      raise ServiceError.new(:digit_sign_failed, error_msg: resp.to_s) if resp.failed?
       record_digital_cert_apply_log(:successed)
       @result = output_path
     rescue => error

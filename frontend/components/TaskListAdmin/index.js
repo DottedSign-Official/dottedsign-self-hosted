@@ -2,7 +2,6 @@ import React from "react";
 import { useTranslation } from "next-i18next";
 import TaskItem from "../TaskItemList";
 import { Wrapper, Placeholder } from "./styled";
-import propTypes from "./propTypes";
 
 const TaskListAdmin = ({ tasksAdmin, onNav }) => {
   const { t } = useTranslation("admin");
@@ -24,7 +23,5 @@ const TaskListAdmin = ({ tasksAdmin, onNav }) => {
     </Wrapper>
   );
 };
-
-TaskListAdmin.propTypes = propTypes;
 
 export default TaskListAdmin;

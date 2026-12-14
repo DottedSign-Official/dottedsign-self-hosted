@@ -77,7 +77,7 @@ const StatusMenu = ({
       const result = document.execCommand("copy");
       document.body.removeChild(textArea);
       return result;
-    } catch (error) {
+    } catch {
       return false;
     }
   };

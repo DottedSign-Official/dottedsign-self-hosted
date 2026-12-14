@@ -80,7 +80,7 @@ function* updateTemplates({ payload }) {
         },
       });
     }
-  } catch (err) {
+  } catch {
     yield put({ type: templateActions.GET_TEMPLATES_FAL });
   }
 }
@@ -107,7 +107,7 @@ function* delTemplate({ payload }) {
       });
       yield call(updateTemplates, {});
     }
-  } catch (err) {
+  } catch {
     yield put({ type: templateActions.DEL_TEMPLATE_FAL });
     yield put({
       type: commonActions.OPEN_TOAST,
@@ -140,7 +140,7 @@ function* putTemplate({ payload }) {
       yield call(updateTemplates, {});
       yield put({ type: templateActions.PUT_TEMPLATE_SETTINGS_SUC });
     }
-  } catch (err) {
+  } catch {
     yield put({ type: templateActions.PUT_TEMPLATE_SETTINGS_FAL });
     yield put({
       type: commonActions.OPEN_TOAST,
@@ -381,7 +381,7 @@ function* duplicateTemplate({ payload }) {
 
     yield put({ type: commonActions.CLOSE_MODAL });
     yield call(updateTemplates, {});
-  } catch (error) {
+  } catch {
     yield put({
       type: templateActions.DUPLICATE_TEMPLATE_FAL,
     });

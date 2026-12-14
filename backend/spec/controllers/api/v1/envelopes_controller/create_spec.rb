@@ -374,7 +374,11 @@ RSpec.describe Api::V1::EnvelopesController, type: :request do
       expect(response).to have_http_status(200)
       envelope = Envelope.find(json['data']['envelope_id'])
       expect(envelope.envelope_setting.cc_info.to_json).to eq(cc_info.to_json)
+      expect(@member.contacts.pluck(:email, :name)).to include(*cc_info.map { |info| info.values_at(:email, :name) })
+      expect(@member.contacts.where(email: '')).not_to exist
     end
+
+    include_examples 'cc_contact_examples', :post
 
     it 'should return 200 and setup tags', rpdoc_skip: true do
       tags = ['tag1', 'tag2']

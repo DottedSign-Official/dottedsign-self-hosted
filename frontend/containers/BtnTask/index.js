@@ -48,10 +48,12 @@ const BtnTaskContainer = () => {
   };
 
   const isFrontDesk = useLicenseHook(LICENSE_TYPE.KIOSK_TASK);
+  const isEnvelope = useLicenseHook(LICENSE_TYPE.ENVELOPE);
 
   return (
     <BtnTask
       isFrontDesk={isFrontDesk}
+      isEnvelope={isEnvelope}
       isCollapse={isCollapse}
       onBtnToggle={onBtnToggle}
       onBtnBlur={onBtnBlur}

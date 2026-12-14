@@ -5,6 +5,7 @@ class ServiceFile
     extend ActiveSupport::Concern
 
     def download(attach_type = 'file')
+      validate_attach_type!(attach_type)
       case storable
       when Envelope
         envelope_download_info(attach_type)
@@ -14,7 +15,7 @@ class ServiceFile
     end
 
     def download_code(will_expired: true)
-      download_info = { service_file_id: id, timestamp: Time.now.to_i }
+      download_info = { service_file_id: id, timestamp: Time.now.to_i, purpose: 'download' }
       download_info[:exp] = 2.days.after.to_i if will_expired
       jwt_code = JWT.encode(download_info, Secrets.jwt.secret, Secrets.jwt.encode_algorithm)
       Base64.urlsafe_encode64(jwt_code) # because url treat '.' as format
@@ -42,12 +43,17 @@ class ServiceFile
     end
 
     def download_base64(attach_type = 'file')
-      attach_item = send(attach_type)
+      validate_attach_type!(attach_type)
+      attach_item = public_send(attach_type)
       raise ServiceError.new(:file_not_ready) unless attach_item.attached?
       Base64.strict_encode64(attach_item.download)
     end
 
     private
+
+    def validate_attach_type!(attach_type)
+      raise ServiceError.new(:invalid_params) unless ServiceFile::ATTACH_TYPES.include?(attach_type)
+    end
 
     def envelope_download_info(attach_type = 'file')
       case label
@@ -60,7 +66,7 @@ class ServiceFile
     end
 
     def normal_file_download_info(attach_type = 'file')
-      attach_item = send(attach_type)
+      attach_item = public_send(attach_type)
       raise ServiceError.new(:file_not_ready) unless attach_item.attached?
       
       content_type = attach_item.blob.content_type
@@ -90,7 +96,7 @@ class ServiceFile
       file_name_count = {}
 
       Zip.unicode_names = true
-      Zip::File.open(zip_file_path, Zip::File::CREATE) do |zipfile|
+      Zip::File.open(zip_file_path, create: true) do |zipfile|
         storable.task_files_for_label(label).includes(file_attachment: :blob).each do |target_file|
           file_name, file_content = setup_file_info(attach_type, target_file, file_name_count)
           zipfile.get_output_stream(file_name.force_encoding('utf-8')) { |f| f.write(file_content) }
@@ -99,7 +105,7 @@ class ServiceFile
     end
 
     def setup_file_info(attach_type, target_file, file_name_count)
-      attach_item = target_file.send(attach_type)
+      attach_item = target_file.public_send(attach_type)
       raise ServiceError.new(:file_not_ready) unless attach_item.attached?
 
       file_content = attach_item.download

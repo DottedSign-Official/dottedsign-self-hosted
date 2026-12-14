@@ -25,6 +25,13 @@ RSpec.describe Api::V1::Developer::MembersController, type: :request do
       expect(@member.status).to eq(@params[:status])
     end
 
+    it 'should revoke the member access tokens when set inactive', rpdoc_skip: true do
+      token = FactoryBot.create(:access_token, application: mock_client, resource_owner_id: @member.id)
+      put @path, params: @params.to_json, headers: @headers
+      expect(response).to have_http_status(200)
+      expect(token.reload.revoked?).to be true
+    end
+
     it 'should return 404201 if member is not found', rpdoc_example_key: 404201, rpdoc_example_name: 'email check failed (email not exist)' do
       @params[:email] = 'not-exist@test.com'
       put @path, params: @params.to_json, headers: @headers

@@ -1,9 +1,9 @@
 export const LOGIN = "LOGIN";
 export const LOGIN_SUC = "LOGIN_SUC";
 export const LOGIN_FAL = "LOGIN_FAL";
-export const REGSITER = "REGSITER";
-export const REGSITER_SUC = "REGSITER_SUC";
-export const REGSITER_FAL = "REGSITER_FAL";
+export const REGISTER = "REGISTER";
+export const REGISTER_SUC = "REGISTER_SUC";
+export const REGISTER_FAL = "REGISTER_FAL";
 export const FORGET_PWD = "FORGET_PWD";
 export const FORGET_PWD_SUC = "FORGET_PWD_SUC";
 export const FORGET_PWD_FAL = "FORGET_PWD_FAL";

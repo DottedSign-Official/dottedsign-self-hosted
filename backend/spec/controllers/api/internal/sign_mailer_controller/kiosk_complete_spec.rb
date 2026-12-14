@@ -15,7 +15,7 @@ RSpec.describe '/api/internal/sign_mail_controller#kiosk_complete', type: :reque
     @params = {
       sender_email: "default@rabbit.com",
       sender_name: "default",
-      email: "bryant.wu@kdanmobile.com",
+      email: "test@kdanmobile.com",
       doc_name: "Purchase Order.pdf",
       total_size: 123456789,
       doc_download_link: "https://ds_onpremise.com?...pdf",

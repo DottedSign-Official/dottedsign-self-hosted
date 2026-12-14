@@ -1,5 +1,4 @@
 import React from "react";
-import PropTypes from "prop-types";
 import { LineSeparator } from "../styled";
 
 const Separator = ({ text }) => {
@@ -10,10 +9,6 @@ const Separator = ({ text }) => {
       <hr />
     </LineSeparator>
   );
-};
-
-Separator.propTypes = {
-  text: PropTypes.string.isRequired,
 };
 
 export default Separator;

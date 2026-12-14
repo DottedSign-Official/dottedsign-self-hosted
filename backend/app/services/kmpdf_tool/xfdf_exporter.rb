@@ -2,7 +2,7 @@ module KmpdfTool
   class XfdfExporter < ServiceCaller
     include CommandExecute
 
-    EXPORT_CMD = "#{Settings.pdf_tool_path} xfdf export -c %{cache_dir} form %{exported_file} %{output_file} %{object_ids}".freeze
+    EXPORT_CMD = "xfdf export -c %{cache_dir} form %{exported_file} %{output_file} %{object_ids}".freeze
 
     attr_reader :working_dir, :source
 
@@ -47,8 +47,8 @@ module KmpdfTool
         export_cmd = EXPORT_CMD % sub_elements
         export_cmd.chop! if sub_elements[:object_ids].nil?
         puts "run #{export_cmd}"
-        export_res = execute_system_cmd(export_cmd)
-        next if command_failed?(export_res)
+        export_res = execute_system_cmd(:kmpdf, export_cmd)
+        next if export_res.failed?
         xfdf_attrs = {
           source_id: @source_id,
           source_type: @source_type,

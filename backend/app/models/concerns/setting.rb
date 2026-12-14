@@ -38,6 +38,7 @@ class Setting < ApplicationRecord
     info[:completed_message] = source.can_view_completed_message?(member_id: member_id) ? completed_message : nil
     info[:completed_reference_setting] = source.can_view_completed_message?(member_id: member_id) ? completed_reference_setting : []
     info[:deadline] = display_deadline
+    info[:metadata] = metadata
     info
   end
 

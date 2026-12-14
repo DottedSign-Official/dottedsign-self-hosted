@@ -8,8 +8,7 @@ module Psig
     REQUIRED_PARAMS = [
       :input_file,
     ].freeze
-    SIGN_CMD = "#{PSIG_SETTING.path} \
-      sign \
+    SIGN_CMD = "sign \
       --reason \"%<reason>s\" \
       --location \"%<location>s\" \
       --input-file \"%<input_file>s\" \
@@ -46,8 +45,8 @@ module Psig
 
     def sign
       sign_cmd = (SIGN_CMD % sub_elements).gsub(/\s+/, ' ')
-      sign_response = execute_system_cmd(sign_cmd)
-      raise ServiceError.new(:command_execute_failed, error_message: "run '#{sign_cmd}' failed: #{sign_response}") if command_failed?(sign_response, failed_regex: /stderr/)
+      sign_response = execute_system_cmd(:psig, sign_cmd)
+      raise ServiceError.new(:command_execute_failed, error_message: "psig sign failed: #{sign_response}") if sign_response.failed?
     end
 
     def sub_elements

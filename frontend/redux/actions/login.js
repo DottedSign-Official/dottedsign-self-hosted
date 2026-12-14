@@ -9,7 +9,7 @@ export const login = (payload) => {
 };
 
 export const register = (payload) => {
-  return { type: types.REGSITER, payload };
+  return { type: types.REGISTER, payload };
 };
 
 export const forgetPwd = (data) => {

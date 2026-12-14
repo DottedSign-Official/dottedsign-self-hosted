@@ -9,7 +9,7 @@ RSpec.describe Document::PdfEncryptionChecker, type: :service do
         allow(described_class).to receive(:execute_system_cmd).and_call_original
 
         expect(described_class.encrypted?(input: input_path)).to eq(true)
-        expect(described_class).to have_received(:execute_system_cmd).with("qpdf --show-encryption #{Shellwords.escape(input_path)} 1>&2")
+        expect(described_class).to have_received(:execute_system_cmd).with(:qpdf, "--show-encryption #{Shellwords.escape(input_path)}")
       end
     end
 

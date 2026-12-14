@@ -13,11 +13,13 @@ class ServiceFile < ApplicationRecord
 
   PREVIEW_EXPIRED_IN = 2.day.to_i.freeze
   PREVIEWABLE_STORABLE_TYPE = %w[SignTask Envelope]
+  REFERENCE_LABEL_PATTERN = /^(completed_)?reference_/
   THUMBNAIL_PROCESSABLE_CONTENT_TYPES = %w[application/pdf].freeze
   #MIME types list: https://developer.mozilla.org/en-US/docs/Web/HTTP/Basics_of_HTTP/MIME_types/Common_types
   ALLOW_FILE_TYPES = %w[msword vnd.openxmlformats-officedocument.wordprocessingml.document vnd.ms-powerpoint
                       vnd.openxmlformats-officedocument.presentationml.presentation vnd.ms-excel vnd.openxmlformats-officedocument.spreadsheetml.sheet
                       zip x-rar vnd.rar x-rar-compressed x-7z-compressed gif pdf png jpg jpeg].freeze
+  ATTACH_TYPES = %w[file thumbnail].freeze
 
   class << self
 
@@ -67,7 +69,13 @@ class ServiceFile < ApplicationRecord
     JWT.encode(payload, Secrets.jwt.secret, Secrets.jwt.encode_algorithm)
   end
 
+  def reference_file?
+    REFERENCE_LABEL_PATTERN.match?(label.to_s)
+  end
+
   def file_name
+    return reference_file_name if reference_file?
+
     previewable? ? storable.file_name : label
   end
 
@@ -84,6 +92,16 @@ class ServiceFile < ApplicationRecord
   end
 
   private
+
+  # Download info re-appends the blob's extension, and the file_name kept in
+  # reference_setting already carries one, so return the name without extension.
+  def reference_file_name
+    return label unless storable.respond_to?(:reference_setting)
+
+    reference_settings = label.start_with?('completed_') ? storable.completed_reference_setting : storable.reference_setting
+    original_name = reference_settings.find { |setting| setting['reference_id'] == label }&.[]('file_name')
+    original_name.present? ? File.basename(original_name, '.*') : label
+  end
 
   def compressed_envelope_size
     buffer = Zip::OutputStream.write_buffer do |zip|

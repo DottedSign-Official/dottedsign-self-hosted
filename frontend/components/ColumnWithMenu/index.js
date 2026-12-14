@@ -1,4 +1,3 @@
-import PropTypes from "prop-types";
 import { useState, useEffect, useRef } from "react";
 
 import { Col } from "../../global/styledAdmin";
@@ -96,31 +95,6 @@ const ColumnWithMenu = ({
       <FilterMenu />
     </Col>
   );
-};
-
-ColumnWithMenu.propTypes = {
-  t: PropTypes.func.isRequired,
-  len: PropTypes.string.isRequired,
-  isTitle: PropTypes.bool,
-  children: PropTypes.node,
-  menus: PropTypes.arrayOf(
-    PropTypes.shape({
-      id: PropTypes.string.isRequired,
-      name: PropTypes.string.isRequired,
-      value: PropTypes.string.isRequired,
-    }),
-  ),
-  onMenuItemClick: PropTypes.func,
-  hideSelectedResult: PropTypes.bool,
-  offset: PropTypes.shape({
-    top: PropTypes.string,
-    left: PropTypes.string,
-  }),
-  defaultMenuItem: PropTypes.shape({
-    id: PropTypes.string.isRequired,
-    name: PropTypes.string.isRequired,
-    value: PropTypes.string.isRequired,
-  }),
 };
 
 export default ColumnWithMenu;

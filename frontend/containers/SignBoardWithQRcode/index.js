@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/router";
 import { useDispatch, useSelector } from "react-redux";
-import uuid from "uuid/v4";
+import { v4 as uuid } from "uuid";
+import Cookie from "js-cookie";
 
 import { useTranslation } from "next-i18next";
 import { setURL, setPanelState } from "../../redux/actions/signPanel";
@@ -41,12 +42,23 @@ const QRCodeWithWebSocket = ({ isWaitingRemote, category }) => {
 
   const [uid] = useState(uuid());
   const router = useRouter();
-  const { code } = router.query;
 
   const dispatch = useDispatch();
   const { isLoading, qrcodeURL } = useSelector((state) => state.signPanel);
   const isFrontDesk = useSelector((state) => state.auth.isFrontDesk);
   const { isPublicForm } = useSelector((state) => state.sign);
+  const code = (() => {
+    if (!Cookie.get("access_token")) {
+      return router.query.code;
+    }
+    if (isFrontDesk) {
+      return router.query.code;
+    }
+    if (isPublicForm) {
+      return router.query.code;
+    }
+    return undefined;
+  })();
   const { form_token } = useSelector((state) => state.publicForm);
 
   const { broadcastTimeout } = useMobilePanelBroadcastHook({

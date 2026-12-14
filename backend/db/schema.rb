@@ -20,7 +20,7 @@ ActiveRecord::Schema.define(version: 2026_06_08_000001) do
     t.string "record_type", null: false
     t.bigint "record_id", null: false
     t.bigint "blob_id", null: false
-    t.datetime "created_at", null: false
+    t.datetime "created_at", precision: nil, null: false
     t.index ["blob_id"], name: "index_active_storage_attachments_on_blob_id"
     t.index ["record_type", "record_id", "name", "blob_id"], name: "index_active_storage_attachments_uniqueness", unique: true
   end
@@ -32,8 +32,8 @@ ActiveRecord::Schema.define(version: 2026_06_08_000001) do
     t.text "metadata"
     t.string "service_name", null: false
     t.bigint "byte_size", null: false
-    t.string "checksum", null: false
-    t.datetime "created_at", null: false
+    t.string "checksum"
+    t.datetime "created_at", precision: nil, null: false
     t.index ["key"], name: "index_active_storage_blobs_on_key", unique: true
   end
 
@@ -51,8 +51,8 @@ ActiveRecord::Schema.define(version: 2026_06_08_000001) do
     t.integer "status", default: 0
     t.json "client_info", default: {}
     t.json "setting_info", default: {}
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["uuid"], name: "index_bulk_missions_on_uuid"
   end
 
@@ -61,16 +61,16 @@ ActiveRecord::Schema.define(version: 2026_06_08_000001) do
     t.integer "retry_count", default: 0
     t.string "error_message"
     t.integer "status", default: 0
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
   end
 
   create_table "callbacks", force: :cascade do |t|
     t.integer "source_id", null: false
     t.integer "event", default: 0, null: false
     t.integer "status", default: 0, null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "source_type", default: "SignTask"
     t.index ["source_id"], name: "index_callbacks_on_source_id"
   end
@@ -82,8 +82,8 @@ ActiveRecord::Schema.define(version: 2026_06_08_000001) do
     t.integer "quantity"
     t.string "description"
     t.boolean "has_order", default: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["owner_id"], name: "index_combinations_on_owner_id"
   end
 
@@ -92,8 +92,8 @@ ActiveRecord::Schema.define(version: 2026_06_08_000001) do
     t.string "email", null: false
     t.string "name"
     t.string "phone"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["member_id", "email"], name: "index_contacts_on_member_id_and_email"
     t.index ["member_id"], name: "index_contacts_on_member_id"
   end
@@ -104,8 +104,8 @@ ActiveRecord::Schema.define(version: 2026_06_08_000001) do
     t.string "alpha3"
     t.string "calling_code"
     t.json "translations", default: {}
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
   end
 
   create_table "decline_logs", force: :cascade do |t|
@@ -114,8 +114,8 @@ ActiveRecord::Schema.define(version: 2026_06_08_000001) do
     t.integer "sign_event_id", null: false
     t.string "reason"
     t.json "reply_to"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.integer "decline_reason_id"
     t.string "message"
     t.index ["sign_event_id"], name: "index_decline_logs_on_sign_event_id"
@@ -127,8 +127,8 @@ ActiveRecord::Schema.define(version: 2026_06_08_000001) do
     t.integer "status", default: 0
     t.boolean "system_reserved", default: false
     t.string "content"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
   end
 
   create_table "dummy_stages", force: :cascade do |t|
@@ -139,8 +139,8 @@ ActiveRecord::Schema.define(version: 2026_06_08_000001) do
     t.json "actor_info", default: {}
     t.json "pdf_object_info"
     t.json "attachment_setting", default: []
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.integer "status", default: 0
     t.json "custom_message_setting", default: {}
     t.string "action", default: "sign"
@@ -150,8 +150,8 @@ ActiveRecord::Schema.define(version: 2026_06_08_000001) do
   create_table "envelope_settings", force: :cascade do |t|
     t.bigint "envelope_id", null: false
     t.boolean "forget_remind", default: false
-    t.datetime "deadline"
-    t.datetime "expire_remind_at"
+    t.datetime "deadline", precision: nil
+    t.datetime "expire_remind_at", precision: nil
     t.text "message"
     t.text "completed_message"
     t.boolean "need_otp_verify", default: false
@@ -163,6 +163,7 @@ ActiveRecord::Schema.define(version: 2026_06_08_000001) do
     t.boolean "need_ca"
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
+    t.text "metadata"
     t.boolean "is_encrypted", default: false, null: false
     t.text "completion_password"
     t.index ["envelope_id"], name: "index_envelope_settings_on_envelope_id"
@@ -174,13 +175,13 @@ ActiveRecord::Schema.define(version: 2026_06_08_000001) do
     t.string "envelope_name"
     t.boolean "has_order", default: true
     t.integer "status", default: 0
-    t.datetime "modified_at", null: false
-    t.datetime "completed_at"
+    t.datetime "modified_at", precision: nil, null: false
+    t.datetime "completed_at", precision: nil
     t.json "start_from", default: {}, null: false
     t.integer "sign_type", default: 0
     t.integer "group_id"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["long_id"], name: "index_envelopes_on_long_id", unique: true
     t.index ["owner_id"], name: "index_envelopes_on_owner_id"
   end
@@ -193,8 +194,8 @@ ActiveRecord::Schema.define(version: 2026_06_08_000001) do
     t.string "field_group_type"
     t.string "field_group_object_id"
     t.json "options", default: {}
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["source_type", "source_id"], name: "index_field_setting_groups_on_source_type_and_source_id"
     t.index ["stage_type", "stage_id"], name: "index_field_setting_groups_on_stage_type_and_stage_id"
   end
@@ -210,8 +211,8 @@ ActiveRecord::Schema.define(version: 2026_06_08_000001) do
     t.float "coord", default: [], array: true
     t.integer "page"
     t.json "options", default: {}
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "custom_id"
     t.integer "field_setting_group_id"
     t.index ["field_setting_group_id"], name: "index_field_settings_on_field_setting_group_id"
@@ -223,8 +224,8 @@ ActiveRecord::Schema.define(version: 2026_06_08_000001) do
   create_table "group_decline_reasons", force: :cascade do |t|
     t.bigint "group_id", null: false
     t.bigint "decline_reason_id", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["decline_reason_id"], name: "index_group_decline_reasons_on_decline_reason_id"
     t.index ["group_id"], name: "index_group_decline_reasons_on_group_id"
   end
@@ -233,8 +234,8 @@ ActiveRecord::Schema.define(version: 2026_06_08_000001) do
     t.integer "group_id", null: false
     t.integer "member_id", null: false
     t.integer "status", default: 0
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
   end
 
   create_table "groups", force: :cascade do |t|
@@ -242,13 +243,13 @@ ActiveRecord::Schema.define(version: 2026_06_08_000001) do
     t.string "unique_name", null: false
     t.integer "status", default: 0
     t.json "icon_url"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
   end
 
   create_table "guest_signatures", force: :cascade do |t|
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.jsonb "other_info", default: {}
     t.string "category", default: "signature"
     t.index ["category"], name: "index_guest_signatures_on_category"
@@ -259,22 +260,22 @@ ActiveRecord::Schema.define(version: 2026_06_08_000001) do
     t.string "uid", null: false
     t.string "provider", null: false
     t.bigint "user_id", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["uid", "provider"], name: "index_identities_on_uid_and_provider"
     t.index ["user_id"], name: "index_identities_on_user_id"
   end
 
   create_table "images", force: :cascade do |t|
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
   end
 
   create_table "member_roles", force: :cascade do |t|
     t.integer "member_id", null: false
     t.integer "role_id", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
   end
 
   create_table "members", force: :cascade do |t|
@@ -284,17 +285,17 @@ ActiveRecord::Schema.define(version: 2026_06_08_000001) do
     t.string "phone_code", default: ""
     t.string "phone_number", default: ""
     t.string "reset_password_token"
-    t.datetime "reset_password_sent_at"
-    t.datetime "remember_created_at"
+    t.datetime "reset_password_sent_at", precision: nil
+    t.datetime "remember_created_at", precision: nil
     t.string "confirmation_token"
-    t.datetime "confirmed_at"
-    t.datetime "confirmation_sent_at"
+    t.datetime "confirmed_at", precision: nil
+    t.datetime "confirmation_sent_at", precision: nil
     t.string "unconfirmed_email"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.boolean "is_registered", default: false
-    t.datetime "complaint_at"
-    t.datetime "bounced_at"
+    t.datetime "complaint_at", precision: nil
+    t.datetime "bounced_at", precision: nil
     t.integer "from_application_id"
     t.integer "monthly_task_usage", default: 0
     t.json "preferences", default: {}
@@ -311,8 +312,8 @@ ActiveRecord::Schema.define(version: 2026_06_08_000001) do
     t.string "token", null: false
     t.integer "expires_in", null: false
     t.text "redirect_uri", null: false
-    t.datetime "created_at", null: false
-    t.datetime "revoked_at"
+    t.datetime "created_at", precision: nil, null: false
+    t.datetime "revoked_at", precision: nil
     t.string "scopes", default: "", null: false
     t.index ["application_id"], name: "index_oauth_access_grants_on_application_id"
     t.index ["resource_owner_id"], name: "index_oauth_access_grants_on_resource_owner_id"
@@ -325,8 +326,8 @@ ActiveRecord::Schema.define(version: 2026_06_08_000001) do
     t.string "token", null: false
     t.string "refresh_token"
     t.integer "expires_in"
-    t.datetime "revoked_at"
-    t.datetime "created_at", null: false
+    t.datetime "revoked_at", precision: nil
+    t.datetime "created_at", precision: nil, null: false
     t.string "scopes"
     t.string "previous_refresh_token", default: "", null: false
     t.index ["application_id"], name: "index_oauth_access_tokens_on_application_id"
@@ -342,8 +343,8 @@ ActiveRecord::Schema.define(version: 2026_06_08_000001) do
     t.text "redirect_uri"
     t.string "scopes", default: "", null: false
     t.boolean "confidential", default: true, null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["uid"], name: "index_oauth_applications_on_uid", unique: true
   end
 
@@ -357,8 +358,8 @@ ActiveRecord::Schema.define(version: 2026_06_08_000001) do
     t.string "address", default: ""
     t.string "organization", default: ""
     t.json "icon_url"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "email"
     t.index ["member_id"], name: "index_profiles_on_member_id"
   end
@@ -394,8 +395,8 @@ ActiveRecord::Schema.define(version: 2026_06_08_000001) do
     t.json "reviewed_fields", default: [], array: true
     t.json "reviewed_attachments", default: [], array: true
     t.string "reviewed_message", default: ""
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["sign_event_id"], name: "index_check_logs_on_sign_event_id"
     t.index ["source_type", "source_id"], name: "index_check_logs_on_source_type_and_source_id"
     t.index ["stage_type", "stage_id"], name: "index_check_logs_on_stage_type_and_stage_id"
@@ -406,18 +407,18 @@ ActiveRecord::Schema.define(version: 2026_06_08_000001) do
     t.integer "group_id", null: false
     t.json "permission", default: {}
     t.integer "priority", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
   end
 
   create_table "service_files", force: :cascade do |t|
     t.string "storable_type", null: false
     t.integer "storable_id", null: false
     t.string "label"
-    t.datetime "uploaded_at"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
-    t.datetime "deleted_at"
+    t.datetime "uploaded_at", precision: nil
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.datetime "deleted_at", precision: nil
     t.index ["storable_type", "storable_id"], name: "index_service_files_on_storable_type_and_storable_id"
   end
 
@@ -427,8 +428,8 @@ ActiveRecord::Schema.define(version: 2026_06_08_000001) do
     t.string "target_type", null: false
     t.integer "target_id", null: false
     t.json "detail", default: {}
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["shared_type", "shared_id"], name: "index_share_settings_on_shared_type_and_shared_id"
     t.index ["target_type", "target_id"], name: "index_share_settings_on_target_type_and_target_id"
   end
@@ -452,8 +453,8 @@ ActiveRecord::Schema.define(version: 2026_06_08_000001) do
     t.string "device"
     t.json "user_agent", default: {}
     t.json "other_info", default: {}
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.bigint "envelope_id"
     t.index ["action_member_id"], name: "index_sign_events_on_action_member_id"
     t.index ["envelope_id"], name: "index_sign_events_on_envelope_id"
@@ -469,8 +470,8 @@ ActiveRecord::Schema.define(version: 2026_06_08_000001) do
     t.integer "sign_event_id", null: false
     t.json "signed_fields", default: [], array: true
     t.json "signed_attachments", default: [], array: true
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["sign_event_id"], name: "index_sign_logs_on_sign_event_id"
     t.index ["source_type", "source_id"], name: "index_sign_logs_on_source_type_and_source_id"
     t.index ["stage_type", "stage_id"], name: "index_sign_logs_on_stage_type_and_stage_id"
@@ -484,10 +485,10 @@ ActiveRecord::Schema.define(version: 2026_06_08_000001) do
     t.string "actor_name"
     t.json "pdf_object_info"
     t.integer "status", default: 0
-    t.datetime "processing_from"
+    t.datetime "processing_from", precision: nil
     t.json "attachment_setting", default: []
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.integer "group_id"
     t.json "custom_message_setting", default: {"processing_viewable"=>false, "completed_viewable"=>false}
     t.string "action", default: "sign"
@@ -502,12 +503,12 @@ ActiveRecord::Schema.define(version: 2026_06_08_000001) do
     t.string "file_name"
     t.boolean "has_order", default: true
     t.integer "status", default: 0
-    t.datetime "modified_at", null: false
-    t.datetime "completed_at"
+    t.datetime "modified_at", precision: nil, null: false
+    t.datetime "completed_at", precision: nil
     t.json "start_from", default: {}, null: false
     t.integer "sign_type", default: 0
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.integer "bulk_mission_id"
     t.integer "group_id"
     t.integer "file_status", default: 0
@@ -524,8 +525,8 @@ ActiveRecord::Schema.define(version: 2026_06_08_000001) do
     t.integer "member_id", null: false
     t.string "category", null: false
     t.string "file_type", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.jsonb "other_info", default: {}
     t.index ["category"], name: "index_signatures_on_category"
     t.index ["other_info"], name: "index_signatures_on_other_info", opclass: :jsonb_path_ops, using: :gin
@@ -535,8 +536,8 @@ ActiveRecord::Schema.define(version: 2026_06_08_000001) do
     t.string "stage_type", null: false
     t.integer "stage_id", null: false
     t.boolean "forward_enable", default: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.boolean "decline_enable", default: false
     t.boolean "informable", default: false
     t.json "requisite", default: {}
@@ -552,8 +553,8 @@ ActiveRecord::Schema.define(version: 2026_06_08_000001) do
     t.bigint "system_ca_id", null: false
     t.string "accessor_type", null: false
     t.bigint "accessor_id", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["accessor_type", "accessor_id"], name: "index_system_ca_access_rights_on_accessor"
     t.index ["system_ca_id"], name: "index_system_ca_access_rights_on_system_ca_id"
   end
@@ -562,8 +563,8 @@ ActiveRecord::Schema.define(version: 2026_06_08_000001) do
     t.string "cluster_id", null: false
     t.string "token", null: false
     t.string "email", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.text "pem", null: false
     t.bigint "group_id", null: false
     t.string "name"
@@ -577,7 +578,7 @@ ActiveRecord::Schema.define(version: 2026_06_08_000001) do
     t.string "tagger_type"
     t.integer "tagger_id"
     t.string "context", limit: 128
-    t.datetime "created_at"
+    t.datetime "created_at", precision: nil
     t.integer "prev_id"
     t.index ["context"], name: "index_taggings_on_context"
     t.index ["tag_id", "taggable_id", "taggable_type", "context", "tagger_id", "tagger_type"], name: "taggings_idx", unique: true
@@ -592,8 +593,8 @@ ActiveRecord::Schema.define(version: 2026_06_08_000001) do
 
   create_table "tags", id: :serial, force: :cascade do |t|
     t.string "name"
-    t.datetime "created_at"
-    t.datetime "updated_at"
+    t.datetime "created_at", precision: nil
+    t.datetime "updated_at", precision: nil
     t.integer "taggings_count", default: 0
     t.index ["name"], name: "index_tags_on_name", unique: true
   end
@@ -601,19 +602,20 @@ ActiveRecord::Schema.define(version: 2026_06_08_000001) do
   create_table "task_settings", force: :cascade do |t|
     t.integer "sign_task_id", null: false
     t.boolean "forget_remind", default: false
-    t.datetime "deadline"
-    t.datetime "expire_remind_at"
+    t.datetime "deadline", precision: nil
+    t.datetime "expire_remind_at", precision: nil
     t.text "message"
     t.boolean "need_otp_verify", default: false
     t.boolean "inform_enable", default: true
     t.string "receiver_lang", default: "zh-TW"
     t.json "cc_info", default: []
     t.json "reference_setting", default: []
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.boolean "need_ca", default: false
     t.text "completed_message"
     t.json "completed_reference_setting", default: []
+    t.text "metadata"
     t.boolean "is_encrypted", default: false, null: false
     t.text "completion_password"
     t.index ["sign_task_id"], name: "index_task_settings_on_sign_task_id", unique: true
@@ -635,6 +637,7 @@ ActiveRecord::Schema.define(version: 2026_06_08_000001) do
     t.boolean "need_ca", default: false
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
+    t.text "metadata"
     t.boolean "is_encrypted", default: false, null: false
     t.text "completion_password"
     t.index ["template_id"], name: "index_template_settings_on_template_id"
@@ -645,8 +648,8 @@ ActiveRecord::Schema.define(version: 2026_06_08_000001) do
     t.integer "owner_id"
     t.integer "status", default: 0
     t.boolean "has_order", default: true
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.integer "group_id"
     t.string "code"
     t.integer "usage", default: 0, null: false
@@ -661,9 +664,9 @@ ActiveRecord::Schema.define(version: 2026_06_08_000001) do
     t.string "uuid"
     t.integer "execute_type", default: 0
     t.integer "trigger_at"
-    t.datetime "last_verify_at"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "last_verify_at", precision: nil
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "occassion", default: "sign"
     t.string "stage_type"
     t.integer "stage_id"
@@ -679,8 +682,8 @@ ActiveRecord::Schema.define(version: 2026_06_08_000001) do
     t.string "stage_type"
     t.integer "stage_id"
     t.text "content"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["source_type", "source_id"], name: "index_xfdf_documents_on_source_type_and_source_id"
     t.index ["stage_type", "stage_id"], name: "index_xfdf_documents_on_stage_type_and_stage_id"
   end

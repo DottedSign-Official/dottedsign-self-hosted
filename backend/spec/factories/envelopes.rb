@@ -309,6 +309,7 @@ FactoryBot.define do
       create(:uploaded_file, storable: envelope, label: 'original')
       next unless envelope.completed?
       create(:uploaded_file, storable: envelope, label: 'completed')
+      create(:uploaded_file, storable: envelope, label: 'audit_trail')
       mock_complete_worker(envelope)
       envelope.update(completed_at: Time.zone.now, group_id: envelope.owner.group_id)
     end

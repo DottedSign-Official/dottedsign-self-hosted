@@ -57,9 +57,10 @@ const VerificationCodeInput = ({
     setValues(nextValues);
 
     const stringifiedValues = nextValues.join("");
-    const isCompleted = stringifiedValues.length === length + 1;
+    const isCompleted = stringifiedValues.length === length;
 
     if (isCompleted) {
+      onChange(stringifiedValues);
       onCompleted(stringifiedValues);
       return;
     }

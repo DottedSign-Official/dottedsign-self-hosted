@@ -13,8 +13,8 @@ RSpec.describe '/api/v1/license_info', type: :request do
 
     stub_const('LICENSE_KEY', 'dummy_license_key')
     license = OpenStruct.new(
-      starts_at: Time.zone.parse('2026-01-01 00:00:00'),
-      expires_at: nil,
+      starts_at: Date.parse('2026-01-01'),
+      expires_at: Date.parse('2027-12-31'),
       restrictions: {
         group_enable: true,
         template: {},
@@ -34,8 +34,8 @@ RSpec.describe '/api/v1/license_info', type: :request do
       get @path, headers: @headers
       expect(response).to have_http_status(200)
       expect(response.parsed_body['data']).to include(
-        'starts_at' => '2026-01-01T00:00:00.000Z',
-        'expires_at' => nil
+        'starts_at' => '2026-01-01T00:00Z',
+        'expires_at' => '2027-12-31T00:00Z'
       )
     end
   end

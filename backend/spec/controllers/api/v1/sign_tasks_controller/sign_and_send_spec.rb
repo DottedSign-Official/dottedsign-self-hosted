@@ -76,6 +76,27 @@ RSpec.describe Api::V1::SignTasksController, type: :request do
       expect(json['data']['own_by_me']).to eq(true)
     end
 
+    it 'should create task setting even when CA is disabled' do
+      expect(Settings.default.ca.ca_enable).to eq(false)
+      post @path, params: @params.to_json, headers: @headers
+      expect(response).to have_http_status(200)
+
+      setting = SignTask.find(json['data']['task_id']).setting
+      expect(setting).to be_present
+      expect(setting.need_ca).to eq(false)
+      expect(setting.is_encrypted).to eq(false)
+    end
+
+    it 'should create task setting with need_ca when CA is enabled' do
+      allow(Settings.default.ca).to receive(:ca_enable).and_return(true)
+      post @path, params: @params.to_json, headers: @headers
+      expect(response).to have_http_status(200)
+
+      setting = SignTask.find(json['data']['task_id']).setting
+      expect(setting).to be_present
+      expect(setting.need_ca).to eq(true)
+    end
+
     it 'should return 400003 if invalid member', rpdoc_example_key: 400003, rpdoc_example_name: 'create sign and send task failed (invalid member)', skip_auth: true do
       @headers['Authorization'] = 'Bearer invalid-token'
       post @path, params: @params.to_json, headers: @headers

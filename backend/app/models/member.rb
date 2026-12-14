@@ -5,7 +5,8 @@ class Member < ApplicationRecord
   devise :database_authenticatable, :registerable, :confirmable,
          :recoverable, :rememberable, :validatable, :auth_identitable
 
-  has_one :profile, dependent: :destroy
+  has_one :profile, dependent: :destroy, inverse_of: :member, autosave: true
+
   has_many :contacts, dependent: :destroy
   has_many :sign_tasks, foreign_key: :owner_id, dependent: :destroy
   has_many :signatures, dependent: :destroy
@@ -24,7 +25,8 @@ class Member < ApplicationRecord
   scope :registered, -> { where(is_registered: true) }
   scope :temp, -> { where(is_registered: false) }
 
-  after_commit :create_profile, on: :create
+  before_validation :ensure_profile, on: :create
+
   after_commit :send_confirmation_instructions, on: :update, if: :register_from_temp?
   after_commit :first_time_confirm, on: :update, if: :confirmed_at_previously_changed?
   after_commit :send_verify_change_mail, on: :update, if: :preferences_previously_changed?
@@ -55,8 +57,9 @@ class Member < ApplicationRecord
       member = Member.find_or_initialize_by(email: email)
       return member unless member.new_record?
       member.name ||= name
-      member.password = Secrets.default_password
-      member.skip_confirmation!
+      # Temp members never sign in with a password; a shared default would be a known credential.
+      member.password = SecureRandom.base58(32)
+      member.skip_confirmation_notification!
       member if member.save
     end
 
@@ -81,6 +84,12 @@ class Member < ApplicationRecord
     expires_in = Doorkeeper.configuration.access_token_expires_in
     use_refresh_token = Doorkeeper.configuration.refresh_token_enabled?
     Doorkeeper::AccessToken.find_or_create_for(application: app, resource_owner: self, scopes: scopes, expires_in: expires_in, use_refresh_token: use_refresh_token)
+  end
+
+  def revoke_access_tokens(except_token: nil)
+    tokens = Doorkeeper::AccessToken.where(resource_owner_id: id, revoked_at: nil)
+    tokens = tokens.where.not(token: except_token) if except_token.present?
+    tokens.update_all(revoked_at: Time.now.utc)
   end
 
   def admin?
@@ -121,10 +130,6 @@ class Member < ApplicationRecord
 
   private
 
-  def create_profile
-    self.create_profile!(icon_url: Profile.default_icon_url)
-  end
-
   def register_from_temp?
     is_registered_previously_changed? && is_registered
   end
@@ -138,6 +143,11 @@ class Member < ApplicationRecord
     change_time = "#{Time.zone.now.strftime('%Y-%m-%d %H:%M:%S')} UTC"
     return if mail_change_preferences.blank?
     MailCenter.delay.raise_if_server_failed('verify_method_changed', email, display_name, change_time, mail_change_preferences, profile.language)
+  end
+  
+  def ensure_profile
+   return if profile.present?
+   build_profile(icon_url: Profile.default_icon_url)
   end
 
 end

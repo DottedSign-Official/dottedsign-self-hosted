@@ -29,12 +29,36 @@ RSpec.describe Api::V1::FilesController, type: :request do
       expect(assigns(:service_file)).to eq(@file)
     end
 
+    it 'should return 404038 when an upload code is used to download', rpdoc_skip: true do
+      get "/api/v1/files/download/#{@file.upload_code}?#{URI.encode_www_form(@params)}"
+      expect(response).to have_http_status(404)
+      expect(json['error_code']).to eq(404038)
+    end
+
+    it 'should return 404038 when a legacy code without purpose is used to download', rpdoc_skip: true do
+      code = Base64.urlsafe_encode64(JWT.encode({ service_file_id: @file.id }, Secrets.jwt.secret, Secrets.jwt.encode_algorithm))
+      get "/api/v1/files/download/#{code}?#{URI.encode_www_form(@params)}"
+      expect(response).to have_http_status(404)
+      expect(json['error_code']).to eq(404038)
+    end
+
     it 'should return 404038 if file not found', rpdoc_example_key: 404038, rpdoc_example_name: 'download file failed (file not found)' do
       @path = "/api/v1/files/download/fake_code"
       get "#{@path}?#{URI.encode_www_form(@params)}"
       expect(response).to have_http_status(404)
       expect(json['error_code']).to eq(404038)
       expect(json['error_key']).to eq('file_not_found')
+    end
+
+    %w[destroy delete_file exit!].each do |attach_type|
+      it "should return 400417 and keep the file if attach_type is #{attach_type}", rpdoc_skip: true do
+        @params[:attach_type] = attach_type
+        get "#{@path}?#{URI.encode_www_form(@params)}"
+        expect(response).to have_http_status(400)
+        expect(json['error_key']).to eq('invalid_params')
+        expect(@file.reload.deleted_at).to be_nil
+        expect(@file.file).to be_attached
+      end
     end
   end
 end

@@ -69,10 +69,7 @@ const pdf = (state = initialState, action) => {
         break;
 
       case RESET_PDF:
-        Object.keys(initialState).forEach(
-          (key) => (draft[key] = initialState[key]),
-        );
-        break;
+        return initialState;
 
       case SET_IS_MOBILE:
         draft.isMobile = action.payload.isMobile;

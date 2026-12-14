@@ -11,13 +11,13 @@ const licenseSelector = {
   [LICENSE_TYPE.CHT_CERT]: (data) => data?.otp_verify?.cht_cert_enable,
   [LICENSE_TYPE.SMS]: (data) => data?.otp_verify?.sms_enable,
   [LICENSE_TYPE.SMTP]: (data) => data?.otp_verify?.smtp_enable,
-  [LICENSE_TYPE.CHANGE_SIGNER]: (data) => data?.sign_task?.change_signer_enable,
   [LICENSE_TYPE.DECLINE_TASK]: (data) => data?.sign_task?.decline_task_enable,
   [LICENSE_TYPE.KIOSK_TASK]: (data) => data?.sign_task?.kiosk_task_enable,
   [LICENSE_TYPE.SIGN_VIDEO]: (data) => data?.sign_task?.sign_video_enable,
   [LICENSE_TYPE.GROUP_SHARE]: (data) => data?.template?.group_share,
   [LICENSE_TYPE.ENTERPRISE_PLAN]: (data) => data?.plan?.enterprise,
   [LICENSE_TYPE.ENCRYPTABLE]: (data) => data?.setting?.encryptable_enable,
+  [LICENSE_TYPE.ENVELOPE]: (data) => data?.envelope?.enabled,
 };
 
 export const useLicenseReady = () => {

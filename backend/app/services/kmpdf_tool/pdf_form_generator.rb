@@ -4,7 +4,7 @@ module KmpdfTool
 
     attr_reader :working_dir, :storable
 
-    GENERATE_CMD = "#{Settings.pdf_tool_path} json -j %{json_file} -o %{output_file} %{original_file}".freeze
+    GENERATE_CMD = "json -j %{json_file} -o %{output_file} %{original_file}".freeze
 
     def initialize(storable_type, storable_id, except_ids: [])
       @storable_type = storable_type
@@ -51,8 +51,8 @@ module KmpdfTool
           json_file: @json_file
         }
         generate_cmd = GENERATE_CMD % cmd_info
-        generate_result = execute_system_cmd(generate_cmd)
-        raise ServiceError.new(:command_execute_failed, error_msg: "run '#{generate_cmd}' failed: #{generate_result}") if command_failed?(generate_result)
+        generate_result = execute_system_cmd(:kmpdf, generate_cmd)
+        raise ServiceError.new(:command_execute_failed, error_msg: "run '#{generate_cmd}' failed: #{generate_result}") if generate_result.failed?
       end
     end
 

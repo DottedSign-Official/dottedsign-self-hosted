@@ -1,5 +1,4 @@
 import React, { useState } from "react";
-import PropTypes from "prop-types";
 import { useDispatch, useSelector } from "react-redux";
 import { useTranslation } from "next-i18next";
 import { useRouter } from "next/router";
@@ -163,15 +162,6 @@ const DeclineToSign = ({ onModalClose, data }) => {
       </Panel>
     </Wrapper>
   );
-};
-
-DeclineToSign.propTypes = {
-  onModalClose: PropTypes.func.isRequired,
-  data: PropTypes.shape({
-    taskId: PropTypes.number,
-    envelopeId: PropTypes.number,
-    taskName: PropTypes.string,
-  }),
 };
 
 export default DeclineToSign;

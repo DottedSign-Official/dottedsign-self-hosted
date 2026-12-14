@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from "react";
 import { useRouter } from "next/router";
 import { useTranslation } from "next-i18next";
-import uuid from "uuid/v1";
+import { v1 as uuid } from "uuid";
 import { useSelector, useDispatch } from "react-redux";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import { clearUser } from "../redux/actions/auth";

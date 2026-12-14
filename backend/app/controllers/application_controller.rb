@@ -7,11 +7,13 @@ class ApplicationController < ActionController::API
   prepend_before_action :set_user_agent
 
   rescue_from Exception do |e|
-    error_response(:internal_server_error, "#{e.message} (#{e.backtrace.first})")
+    log_exception(e)
+    error_response(:internal_server_error, (e.message if Rails.configuration.x.expose_error_message))
   end
 
   rescue_from ActionController::ParameterMissing do |e|
-    error_response(:need_more_information, "#{e.message} (#{e.backtrace.first})")
+    log_exception(e)
+    error_response(:need_more_information, e.message)
   end
 
   rescue_from JWT::DecodeError do |e|
@@ -41,6 +43,11 @@ class ApplicationController < ActionController::API
 
   private
 
+  # rescue_from swallows the exception, so keep the backtrace in the log instead of the response.
+  def log_exception(e)
+    Rails.logger.error("#{e.class}: #{e.message}\n#{Array(e.backtrace).first(20).join("\n")}")
+  end
+
   def current_member
     @current_member
   end
@@ -63,8 +70,9 @@ class ApplicationController < ActionController::API
 
   def setup_member_from_access_token
     raise ServiceError.new(:invalid_token) if access_token.nil?
-    token = Doorkeeper::AccessToken.find_by_token(access_token)
+    token = Doorkeeper::AccessToken.by_token(access_token)
     raise ServiceError.new(:invalid_member) if token.blank?
+    raise ServiceError.new(:invalid_token) unless token.accessible?
     @current_member = Member.find_by_id(token.resource_owner_id)
     raise ServiceError.new(:invalid_member) if @current_member.blank?
     I18n.locale = @current_member.i18n_locale

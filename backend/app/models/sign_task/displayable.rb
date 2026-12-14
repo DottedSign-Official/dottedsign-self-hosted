@@ -178,7 +178,7 @@ class SignTask
     private
 
     def preview_share_link_code(task_id, will_expired: true)
-      link_info = { task_id: task_id }
+      link_info = { task_id: task_id, purpose: 'preview_share_link' }
       link_info[:expired_at] = Time.zone.now.to_i + ServiceFile::PREVIEW_EXPIRED_IN if will_expired
       JWT.encode(link_info, Secrets.jwt.secret, Secrets.jwt.encode_algorithm)
     end

@@ -1,5 +1,5 @@
 import { runSaga } from "redux-saga";
-import { REGSITER_FAL, REGSITER_SUC } from "../../../../constants/loginTypes";
+import { REGISTER_FAL, REGISTER_SUC } from "../../../../constants/loginTypes";
 import { register } from "../../../../redux/sagas/login";
 import * as loginApi from "../../../../apis/login";
 import { OPEN_TOAST } from "../../../../constants/commonTypes";
@@ -31,12 +31,12 @@ describe("Redux-saga login/register", () => {
     expect(loginApi.register).toHaveBeenCalledWith(payload);
   });
 
-  test("should put REGSITER_SUC when register success", async () => {
+  test("should put REGISTER_SUC when register success", async () => {
     const response = { data: "response" };
     const [putSuccess] = await runRegisterSaga({}, response);
 
     expect(putSuccess).toEqual({
-      type: REGSITER_SUC,
+      type: REGISTER_SUC,
     });
   });
 
@@ -46,13 +46,13 @@ describe("Redux-saga login/register", () => {
     [toastStatus.invalidDomain, 400220],
     [toastStatus.commonError, "undefined_error_code"],
   ])(
-    "should put REGSITER_FAL and error toast:%s when register failed with error_code %s.",
+    "should put REGISTER_FAL and error toast:%s when register failed with error_code %s.",
     async (toastMessage, error_code) => {
       const response = { error_code };
       const [openToast, putFailed] = await runRegisterSaga({}, response);
 
       expect(putFailed).toEqual({
-        type: REGSITER_FAL,
+        type: REGISTER_FAL,
       });
       expect(openToast).toEqual({
         type: OPEN_TOAST,
@@ -61,12 +61,12 @@ describe("Redux-saga login/register", () => {
     },
   );
 
-  test("should put REGSITER_FAL when register api return undefined.", async () => {
+  test("should put REGISTER_FAL when register api return undefined.", async () => {
     const response = undefined;
     const [putFailed, openToast] = await runRegisterSaga({}, response);
 
     expect(putFailed).toEqual({
-      type: REGSITER_FAL,
+      type: REGISTER_FAL,
     });
     expect(openToast).toEqual({
       type: OPEN_TOAST,

@@ -2,6 +2,7 @@ import React from "react";
 import { useTranslation } from "next-i18next";
 import Icon from "../../../Icon";
 import ListReference from "../../../ListReference";
+import openExternalLink from "../../../../helpers/openExternalLink";
 import {
   Wrapper,
   Close,
@@ -16,7 +17,7 @@ const SenderMessage = ({ onModalClose, data }) => {
   const { isCompleted, message, references, links } = data;
 
   const onNav = (idx) => {
-    window.open(links[idx]);
+    openExternalLink(links[idx]);
   };
 
   return (

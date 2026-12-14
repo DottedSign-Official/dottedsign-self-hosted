@@ -58,6 +58,9 @@ const socket = (state = initialState, action) =>
         if (
           !state.completedAttachments?.find(
             (el) => el === action.payload.file_label,
+          ) &&
+          !state.failedAttachments?.find(
+            (el) => el === action.payload.file_label,
           )
         ) {
           if (action.payload.status === "success") {

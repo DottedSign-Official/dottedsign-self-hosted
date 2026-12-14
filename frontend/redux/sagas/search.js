@@ -36,7 +36,7 @@ export function* getTasksSearch({ payload }) {
         },
       });
     }
-  } catch (err) {
+  } catch {
     yield put({ type: searchActions.GET_TASKS_SEARCH_FAL });
   }
 }
@@ -56,7 +56,7 @@ export function* getTaskSearchDeveloper({ payload }) {
         },
       });
     }
-  } catch (err) {
+  } catch {
     yield put({ type: searchActions.GET_TASKS_SEARCH_FAL });
   }
 }
@@ -76,7 +76,7 @@ function* getTaskSearchDeveloperDetail({ payload }) {
         },
       });
     }
-  } catch (err) {
+  } catch {
     yield put({ type: searchActions.GET_TASKS_SEARCH_DEVELOPER_DETAIL_FAL });
   }
 }
